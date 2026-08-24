@@ -84,6 +84,27 @@ export function buildDeckTree(decks: Deck[]): DeckNode[] {
 }
 
 /** Every deck at or beneath a node — what a parent-level "Study" pools. */
+/**
+ * A deck and everything filed under it.
+ *
+ * The tree lives in the names, so "Anatomy" owns "Anatomy::Thorax" but not
+ * "Anatomy II" — hence the separator on the prefix test rather than a bare
+ * startsWith, which is the classic way this goes wrong.
+ *
+ * Used by the exporter: a deck imported from Anki arrives as a tree with its
+ * cards in the leaves, so exporting the deck you clicked has to mean exporting
+ * the branch you clicked.
+ */
+export function decksUnder(decks: Deck[], rootPath: string): Deck[] {
+  const root = normalizeDeckPath(rootPath);
+  if (!root) return [];
+  const prefix = root + SEP;
+  return decks.filter((d) => {
+    const path = normalizeDeckPath(d.name);
+    return path === root || path.startsWith(prefix);
+  });
+}
+
 export function collectDecks(node: DeckNode): Deck[] {
   const out: Deck[] = [];
   const stack: DeckNode[] = [node];

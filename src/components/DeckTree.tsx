@@ -27,7 +27,7 @@ import {
   getOcclusionsOnce,
   updateDeck,
 } from "../lib/firestore";
-import { exportDeckToAnki, downloadBlob } from "../lib/ankiExport";
+import { exportDecksToAnki, downloadBlob } from "../lib/ankiExport";
 import type { DeckCounts } from "../lib/deckCounts";
 import { collectDecks, normalizeDeckPath, type DeckNode } from "../lib/deckPath";
 import type { Deck } from "../types";
@@ -302,17 +302,33 @@ function DeckRowMenu({
 
   async function handleExport() {
     setOpen(false);
-    if (!deck) return;
+    // Everything filed under this row, not just the row itself. A deck
+    // imported from Anki is a tree whose cards sit in the leaves, and a
+    // grouping level has no deck of its own at all — both used to export
+    // nothing, which read as "you aren't allowed to export this".
+    const branch = collectDecks(node);
+    if (branch.length === 0) {
+      alert("This deck has nothing in it yet.");
+      return;
+    }
     setBusy(true);
     try {
-      const [cards, sheets] = await Promise.all([
-        getCardsOnce(uid, deck.id),
-        getOcclusionsOnce(uid, deck.id),
-      ]);
-      const { blob, filename, warnings } = await exportDeckToAnki(
-        normalizeDeckPath(deck.name),
-        cards,
-        sheets
+      const entries = await Promise.all(
+        branch.map(async (d) => {
+          const [cards, sheets] = await Promise.all([
+            getCardsOnce(uid, d.id),
+            getOcclusionsOnce(uid, d.id),
+          ]);
+          return { name: normalizeDeckPath(d.name), cards, sheets };
+        })
+      );
+      if (entries.every((e) => e.cards.length === 0 && e.sheets.length === 0)) {
+        alert("This deck has no cards or occlusion sheets to export.");
+        return;
+      }
+      const { blob, filename, warnings } = await exportDecksToAnki(
+        entries,
+        normalizeDeckPath(deck?.name ?? node.path)
       );
       downloadBlob(blob, filename);
       if (warnings.length) alert(warnings.join("\n\n"));

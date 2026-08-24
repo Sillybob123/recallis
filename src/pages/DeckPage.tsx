@@ -22,16 +22,19 @@ import {
   createCardsBulk,
   deleteCard,
   deleteOcclusionSheet,
+  getCardsOnce,
   getDeck,
+  getOcclusionsOnce,
   setItemTags,
   updateCard,
   watchCards,
+  watchDecks,
   watchOcclusions,
 } from "../lib/firestore";
-import { exportDeckToAnki, downloadBlob } from "../lib/ankiExport";
+import { exportDecksToAnki, downloadBlob } from "../lib/ankiExport";
 import type { Card, CardData, Deck, OcclusionSheet } from "../types";
 import { stripCloze } from "../lib/cloze";
-import { normalizeDeckPath } from "../lib/deckPath";
+import { decksUnder, normalizeDeckPath } from "../lib/deckPath";
 import { buildUnits } from "../lib/shapes";
 
 export function DeckPage() {
@@ -40,6 +43,8 @@ export function DeckPage() {
   const navigate = useNavigate();
 
   const [deck, setDeck] = useState<Deck | null>(null);
+  // Every deck, so export can find what is filed under this one.
+  const [allDecks, setAllDecks] = useState<Deck[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
   const [sheets, setSheets] = useState<OcclusionSheet[]>([]);
   const [showEditor, setShowEditor] = useState(false);
@@ -52,9 +57,11 @@ export function DeckPage() {
     getDeck(user.uid, deckId).then(setDeck);
     const u1 = watchCards(user.uid, deckId, setCards);
     const u2 = watchOcclusions(user.uid, deckId, setSheets);
+    const u3 = watchDecks(user.uid, setAllDecks);
     return () => {
       u1();
       u2();
+      u3();
     };
   }, [user, deckId]);
 
@@ -94,12 +101,34 @@ export function DeckPage() {
   }
 
   async function handleExport() {
+    if (!user || !deck) return;
+    const rootPath = normalizeDeckPath(deck.name);
     setExporting(true);
     try {
-      const { blob, filename, warnings } = await exportDeckToAnki(
-        deck ? normalizeDeckPath(deck.name) : "My Deck",
-        cards,
-        sheets
+      // This deck plus everything under it. An .apkg imported from Anki
+      // becomes a tree with the cards in the leaves, so exporting only the
+      // deck that was clicked produced an empty file.
+      const branch = decksUnder(allDecks, rootPath);
+      const others = branch.filter((d) => d.id !== deck.id);
+      const entries = [
+        { name: rootPath, cards, sheets },
+        ...(await Promise.all(
+          others.map(async (d) => {
+            const [c, sh] = await Promise.all([
+              getCardsOnce(user.uid, d.id),
+              getOcclusionsOnce(user.uid, d.id),
+            ]);
+            return { name: normalizeDeckPath(d.name), cards: c, sheets: sh };
+          })
+        )),
+      ];
+      if (entries.every((e) => e.cards.length === 0 && e.sheets.length === 0)) {
+        alert("This deck has no cards or occlusion sheets to export.");
+        return;
+      }
+      const { blob, filename, warnings } = await exportDecksToAnki(
+        entries,
+        rootPath
       );
       downloadBlob(blob, filename);
       if (warnings.length) {
@@ -113,6 +142,13 @@ export function DeckPage() {
   }
 
   const hasContent = cards.length > 0 || sheets.length > 0;
+  // Export is offered whenever there is a branch to export, not only when this
+  // deck itself holds cards. A deck imported from Anki is usually a parent
+  // whose cards live in its sub-decks, and greying the button out there is the
+  // bug that made imported decks look un-exportable.
+  const canExport =
+    hasContent ||
+    (deck ? decksUnder(allDecks, normalizeDeckPath(deck.name)).length > 1 : false);
 
   return (
     <Layout>
@@ -159,7 +195,7 @@ export function DeckPage() {
           </Link>
           <button
             onClick={handleExport}
-            disabled={exporting || !hasContent}
+            disabled={exporting || !canExport}
             className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
           >
             <Download size={16} /> {exporting ? "Exporting…" : "Export to Anki"}
