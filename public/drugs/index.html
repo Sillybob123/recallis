@@ -5,27 +5,27 @@
 <!-- Same policy the app ships (vite.config.ts injects it there). This page is
      copied verbatim out of public/, so Vite never sees it and cannot inject
      anything - the tag has to be written here by hand. Everything the page
-     needs is same-origin, so no inline script and no third-party host. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
+     needs is same-origin: since the 12/08 redesign it uses the system font
+     (SF Pro on Apple devices), so no font host is allowed either. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5f5f7">
 <meta name="robots" content="noindex">
 <meta name="description" content="Antibiotic coverage grid, organism pages, diagnostic flowcharts and a practice game for the BHD Bugs &amp; Drugs block.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>Drugs &amp; Bugs — BHD Exam 3 · Recallis</title>
 <link rel="stylesheet" href="./drugs.css">
 </head>
 <body>
-<header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
   <div class="hd">
-    <div class="brand"><h1>Drugs <em>&amp;</em> Bugs</h1><span class="sub" id="sub"></span></div>
-    <nav class="tabs">
+    <div class="brand"><h1>Drugs <em>&amp;</em> Bugs</h1><span class="crumb">BHD · Exam 3</span></div>
+    <nav class="tabs" aria-label="Sections">
       <button class="tab on" data-p="grid">The Grid</button>
       <button class="tab" data-p="drugs">Drugs</button>
       <button class="tab" data-p="bugs">Bugs</button>
@@ -38,8 +38,8 @@
   <div class="bar">
     <span class="tb" data-ctrl="q"><input type="search" id="q" placeholder="drug, bug, use, mechanism…" aria-label="Search"></span>
     <span class="tb" data-ctrl="grp"><span class="sep"></span>
-    <span class="lbl">Group by</span>
-    <select id="grp" aria-label="Group by">
+    <label class="lbl" for="grp">Group by</label>
+    <select id="grp">
       <option value="grp">Drug class</option>
       <option value="mech">Mechanism</option>
       <option value="route">Route (IV / oral)</option>
@@ -48,47 +48,61 @@
       <option value="none">No grouping</option>
     </select></span>
     <span class="tb" data-ctrl="lec"><span class="sep"></span>
-    <span class="lbl">Lecture</span>
-    <select id="lec" aria-label="Filter by lecture date"><option value="">All lectures</option></select></span>
+    <label class="lbl" for="lec">Lecture</label>
+    <select id="lec"><option value="">All lectures</option></select></span>
     <span class="tb" data-ctrl="only"><span class="sep"></span>
     <span class="lbl">Only</span>
+    <span class="chips">
     <button class="chip" data-f="mrsa">MRSA</button>
     <button class="chip" data-f="pseudo">Pseudomonas</button>
     <button class="chip" data-f="esbl">ESBL</button>
     <button class="chip" data-f="anaer">Anaerobes</button>
     <button class="chip" data-f="oral">Oral</button>
-    <button class="chip" data-f="bl">&beta;-lactams</button></span>
+    <button class="chip" data-f="bl">&beta;-lactams</button></span></span>
     <span class="tb" data-ctrl="cover"><span class="sep"></span>
-    <button class="chip" id="cover">Cover answers</button></span>
-    <span class="tb" data-ctrl="reset"><button class="chip" id="reset">Reset</button></span>
+    <button class="chip chip-cover" id="cover" aria-pressed="false">Cover answers</button></span>
+    <span class="tb" data-ctrl="reset"><button class="chip chip-text" id="reset">Reset</button></span>
     <span class="tb" data-ctrl="count"><span class="count" id="count"></span></span>
   </div>
 </header>
 
-<div class="wrap">
+<main class="wrap" id="main">
   <section class="panel on" id="p-grid">
-    
-    <div class="gridwrap"><table class="grid" id="grid"></table></div>
-    <div class="legend">
-      <i><span class="sw c-y"></span> covers it</i>
-      <i><span class="sw c-n"></span> does not cover</i>
-      <i><span class="sw c-p"></span> <b style="color:#c0883a">✓ / ✕</b> in amber = conditional — the cell says when</i>
-      <i><span class="sw c-y c-q"></span><sup class="qm">(?)</sup> answer given, but not taught in your lectures yet</i>
-      <i>Based on <i style="font-style:italic">in vitro</i> spectrum as taught; in practice other factors decide which agent is preferred.</i>
+    <div class="legend" aria-label="Key">
+      <span class="lg"><span class="yes">✓</span>Covers</span>
+      <span class="lg"><span class="pmark">✓</span>Conditional — the caption says when</span>
+      <span class="lg"><span class="no">✕</span>Does not cover</span>
+      <span class="lg"><sup class="qm">(?)</sup>Answer given, not taught in your lectures yet</span>
+      <span class="lg lg-note">In&nbsp;<i>vitro</i>&nbsp;spectrum as taught; in practice other factors decide which agent is preferred.</span>
     </div>
+    <div class="gridwrap"><table class="grid" id="grid"></table></div>
   </section>
-  <section class="panel" id="p-drugs"><div class="cards" id="drugcards"></div></section>
-  <section class="panel" id="p-bugs"><div class="cards" id="bugcards"></div></section>
+
+  <section class="panel" id="p-drugs">
+    <div class="phead"><h2>Drugs</h2>
+      <p>Every agent taught so far: how it works, what it covers, what it misses, and how to remember it.</p></div>
+    <div class="dcards" id="drugcards"></div>
+  </section>
+
+  <section class="panel" id="p-bugs"></section>
   <section class="panel" id="p-flow"></section>
   <section class="panel" id="p-practice"><div id="practice"></div></section>
-  <section class="panel" id="p-lists"><div id="lists"></div></section>
-  <section class="panel" id="p-gloss">
-    <div class="sheet"><h2>Every abbreviation in this file</h2>
-      <p class="lead">Anything with a dotted underline anywhere on the page is in here — hover it instead of coming back.</p>
-      <div class="gl" id="glossbox"></div>
-    </div>
+
+  <section class="panel" id="p-lists">
+    <div class="phead"><h2>Lists to Know</h2>
+      <p>Every mnemonic and every list he said to know, in one place. The bold letters are the ones to recognise.</p></div>
+    <div id="lists"></div>
   </section>
-</div>
+
+  <section class="panel" id="p-gloss">
+    <div class="phead phead-row"><div><h2>Glossary</h2>
+      <p>Anything with a dotted underline anywhere on the page is in here.</p></div>
+      <input type="search" id="gq" class="gq" placeholder="Find a term" aria-label="Find a glossary term"></div>
+    <nav class="az" id="az" aria-label="Jump to letter"></nav>
+    <div class="gl" id="glossbox"></div>
+  </section>
+</main>
+<footer class="foot"><span id="sub"></span></footer>
 
 <div id="tip" role="dialog"></div>
 <!-- Load order matters: these are classic scripts sharing one global scope,

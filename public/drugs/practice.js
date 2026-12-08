@@ -115,22 +115,40 @@ const QBANK = [
   src:"L54 Gram-negative Pathogens II, slides 13 and 14"}
 ];
 
-/* ===================== PRACTICE (his rule, 12/07 12:50pm) =====================
-   "add a new page that is like games/questions that help me practice... make it so i can play like a
-    game of like understanding what the drug does... id get this row [blank] and I would have to like
-    click.... and if i get it right then it moves on if i clicked the wrong box then it teaches me the
-    right ones....."
+/* ===================== PRACTICE (his rules: 12/07 12:50pm, 12/07 7:12pm, 12/08 7:59am) =====================
+   12/07 12:50pm: "add a new page that is like games/questions that help me practice... id get this row [blank]
+   and I would have to like click...."
+   12/07 7:12pm: never auto-advance; teach on EVERY answer with the correct row underneath; no greyed-out cells.
+   12/08 7:59am: "fix the practice questions so they work well and explain everythign very well and allow me to
+   like mark something as like the drug treats that bug or as like "partiall/synergy"".
 
-   Three drills. All of them read the SAME data the Grid and the Bugs page read, so a disagreement is
-   impossible by construction (the 12/05 two-views-must-agree rule, now three views). checkPractice()
-   proves it anyway, because "impossible by construction" is what I said about the last two as well. */
+   So each cell now has THREE answers, the same three the Grid uses:
+     covers  - a filled green disc        (grid value 1)
+     partial - a half-filled amber ring   (grid value 'p': synergy only, urine only, some strains...)
+     blank   - does not cover             (grid value 0)
+   Tap cycles covers -> partial -> blank. Grading compares all three against DRUGS[] - the same data the Grid
+   reads, so the game cannot disagree with it (12/05) - and the teaching explains EVERY cell, not only misses. */
 
-const PR = {mode:"spec", q:[], i:0, picks:new Set(), graded:false,
+const PR = {mode:"spec", q:[], i:0, picks:new Map(), graded:false,
             streak:0, best:0, cleared:new Set(), missed:new Set(),
             seen:0, right:0, onlyMissed:false, show:false};
 
+/* Remember misses and the best streak between visits. Browser storage is a per-viewer
+   convenience only: it can be empty or throw (private window, cleared data), so every
+   read and write is guarded and the page works the same without it. */
+const PR_STORE = "recallis-drugs-practice-v2";
+function prLoad(){
+  try{
+    const s = JSON.parse(localStorage.getItem(PR_STORE) || "null");
+    if(s){ PR.best = +s.best || 0; PR.missed = new Set(s.missed || []); PR.cleared = new Set(s.cleared || []); }
+  }catch(e){}
+}
+function prSave(){
+  try{ localStorage.setItem(PR_STORE, JSON.stringify({best:PR.best, missed:[...PR.missed], cleared:[...PR.cleared]})); }catch(e){}
+}
+prLoad();
+
 const prShuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
-/* the lecture filter is the one header control that acts here: drill today only, or everything */
 /* The lecture filter is the one header control that acts here. Use the file's OWN rules for it -
    the option values are "day|12/03" / "lec|12/03 \u00b7 L48", not bare dates, and inventing a second
    reading of them is how the Practice round quietly stopped matching the Grid (caught in test). */
@@ -143,204 +161,269 @@ const prLec = d => {
 };
 const prLecBug = b => lecOK(b);
 
+/* Misses and clears are kept per drill ("spec:vanco", "treat:gallo", "quiz:avoid-ctx"): a missed organism
+   must not light up "Only my misses" on the lecture questions, where it would open an empty set. */
+const prKey = id => PR.mode + ":" + id;
+const prMissedHere = () => [...PR.missed].filter(k=>k.startsWith(PR.mode + ":")).length;
+
 function prQueue(){
   if(PR.mode==="spec"){
     let list = DRUGS.filter(prLec);
-    if(PR.onlyMissed) list = list.filter(d=>PR.missed.has(d.id));
+    if(PR.onlyMissed) list = list.filter(d=>PR.missed.has(prKey(d.id)));
     PR.q = prShuffle(list);
   } else if(PR.mode==="treat"){
     /* every organism with a treatment on file, not just the 11 grid columns: the grid groups
        organisms into columns, but the exam asks about the organism he was taught by name. */
     let list = BUGS.filter(b=>BUGTX[b.id] && BUGTX[b.id].first && prLecBug(b));
-    if(PR.onlyMissed) list = list.filter(b=>PR.missed.has(b.id));
+    if(PR.onlyMissed) list = list.filter(b=>PR.missed.has(prKey(b.id)));
     PR.q = prShuffle(list);
   } else {
     let list = QBANK.slice();
-    if(PR.onlyMissed) list = list.filter(x=>PR.missed.has(x.id));
+    if(PR.onlyMissed) list = list.filter(x=>PR.missed.has(prKey(x.id)));
     PR.q = prShuffle(list);
   }
-  PR.i = 0; PR.picks = new Set(); PR.graded = false; PR.show = false;
+  PR.i = 0; PR.picks = new Map(); PR.graded = false; PR.show = false;
 }
 
 /* ---------- the spectrum game ---------- */
-/* 12/07 7:12pm: "why are osm ebxoes grayed out". They were organisms not yet taught, drawn at half
-   opacity and excluded from scoring - and he had to ask what they were, which means they failed. A
-   cell he cannot click does not belong on the board, so the game's columns are now ONLY the organisms
-   that count. The full column set stays on the Grid, where it is the point. */
+/* 12/07 7:12pm: a cell he cannot click does not belong on the board, so the game's columns are ONLY the
+   organisms that count. The not-yet-taught ones stay on the Grid, where the full column set is the point. */
 const prLive = (d,b) => !cv(d.cov[b.id]).q;
 const prCols = d => GBUGS.filter(b => prLive(d,b));
+/* the truth for one cell, in the game's three states */
+const prTruth = (d,b) => { const v = cv(d.cov[b.id]).v; return v===1 ? "y" : v==="p" ? "p" : "n"; };
+const prCond = (d,b) => ((d.covNote && d.covNote[b.id]) || "conditional").replace(/<br>/g," ");
+const PR_LABEL = {y:"Covers", p:"Partial", n:""};
+const PR_NEXT  = {n:"y", y:"p", p:"n"};
+const prMk = s => `<span class="pg-mk pg-mk-${s}"></span>`;
 
 function prBands(cols){
   const out = []; let last = null;
   cols.forEach(b=>{ if(b.group!==last){ out.push([b.group,1]); last = b.group; } else out[out.length-1][1]++; });
   return out;
 }
+/* A phone cannot show eleven columns: there the board turns on its side - one organism per line, his answer
+   and (after Check) the correct one beside it - instead of a 780px table he has to swipe across. */
+const PR_NARROW = window.matchMedia("(max-width:640px)");
+function prCellTd(b){
+  const s = PR.picks.get(b.id) || "n";
+  return `<td class="pg-cell pg-${s}" data-bug="${b.id}" role="button" tabindex="0" aria-label="${b.name}: ${PR_LABEL[s]||"does not cover"}">`
+       + `<span class="pg-mk"></span><span class="pg-st">${PR_LABEL[s]}</span></td>`;
+}
+function prBoard(d){
+  const cols = prCols(d);
+  if(PR_NARROW.matches){
+    let last = null, rows = "";
+    cols.forEach(b=>{
+      if(b.group !== last){ rows += `<tr class="pg-vband"><th colspan="3" class="pg-band pg-${GKEY[b.group]}"><span>${b.group}</span></th></tr>`; last = b.group; }
+      rows += `<tr class="pg-vrow"><th class="pg-vorg" scope="row">${b.name}</th>${prCellTd(b)}</tr>`;
+    });
+    return `<div class="pg-rowwrap pg-vert"><table class="pg-row pg-vtable"><thead><tr><th class="pg-vorg"></th>`
+         + `<th class="pg-vh">Your answer</th><th class="pg-vh pg-vh-ans">Correct</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  const bands = prBands(cols);
+  const head = `<thead><tr><th class="pg-rl"></th>`
+      + bands.map(([g,n])=>`<th class="pg-band pg-${GKEY[g]}" colspan="${n}"><span>${g}</span></th>`).join("")
+      + `</tr><tr><th class="pg-rl"></th>` + cols.map(b=>`<th class="pg-colh">${b.col}</th>`).join("") + `</tr></thead>`;
+  const you = `<tr class="pg-you-r"><td class="pg-rl">Your answer</td>` + cols.map(prCellTd).join("") + `</tr>`;
+  return `<div class="pg-rowwrap"><table class="pg-row">${head}<tbody>${you}</tbody></table></div>`;
+}
+/* crossing the breakpoint (rotating a phone, resizing a window) redraws the board in the other shape;
+   his marks live in PR.picks and a checked row re-checks itself, so nothing is lost */
+PR_NARROW.addEventListener("change", ()=>{ if($("#p-practice.on") && PR.mode==="spec") renderPractice(); });
+function prSetCell(td, s){
+  td.classList.remove("pg-y","pg-p","pg-n"); td.classList.add("pg-"+s);
+  td.querySelector(".pg-st").textContent = PR_LABEL[s];
+  const b = GBUGS.find(x=>x.id===td.dataset.bug);
+  td.setAttribute("aria-label", `${b ? b.name : td.dataset.bug}: ${PR_LABEL[s] || "does not cover"}`);
+}
+function prCycle(td){
+  const id = td.dataset.bug, s = PR_NEXT[PR.picks.get(id) || "n"];
+  if(s === "n") PR.picks.delete(id); else PR.picks.set(id, s);
+  prSetCell(td, s);
+}
 
 function prSpecCard(d){
-  const cols = prCols(d), bands = prBands(cols);
-  const left = GBUGS.length - cols.length;
-  const row = (cells, cls) => `<div class="pg-rowwrap"><table class="pg-row ${cls||""}"><thead><tr>`
-      + bands.map(([g,n])=>`<th class="pg-band pg-${GKEY[g]}" colspan="${n}">${g}</th>`).join("")
-      + `</tr><tr>` + cols.map(b=>`<th>${b.col}</th>`).join("") + `</tr></thead><tbody><tr>`
-      + cells + `</tr></tbody></table></div>`;
-
-  let h = `<div class="pg-card pg-game">
-    <div class="pg-head" style="--rail:${rail(d)}">
-      <div class="pg-nm">${d.name}<small>${d.sub||""}</small></div>
-      <div class="pg-meta">${d.grp||""}<br>${routeTags(d.route)}</div>
+  const left = GBUGS.length - prCols(d).length;
+  return `<div class="pg-card pg-game" style="--rail:${rail(d)}">
+    <div class="pg-head">
+      <div><div class="pg-eye"><i></i>${d.grp||""}</div>
+        <div class="pg-nm">${d.name}${d.sub?`<small>${d.sub}</small>`:""}</div></div>
+      <div class="pg-meta"><span class="pg-tag">${d.added||""}</span>${routeTags(d.route)}</div>
     </div>
-    <div class="pg-ask"><b>Tap every organism this drug covers.</b> <em>Leave the rest blank &mdash; blank means it does not cover them.</em></div>`;
-  /* 12/08: an untouched cell used to be an empty white box - nothing told you it
-     was a tap target or what tapping it would mean. Every cell now carries a mark
-     that is hollow when blank and a filled tick when chosen, and the tick is drawn
-     by CSS off .pg-pick rather than written into innerHTML. That also fixes a quiet
-     bug: re-rendering the same row restored the .pg-pick class but not the tick, so
-     your own answers disappeared off the board. */
-  h += row(cols.map(b=>`<td class="pg-cell" data-bug="${b.id}" role="checkbox" aria-checked="false" tabindex="0" aria-label="${b.col}"><span class="pg-mark"></span></td>`).join(""), "pg-play");
-  if(left) h += `<div class="pg-leftout">${left} organism${left===1?"":"s"} your lectures have not reached yet ${left===1?"is":"are"} left off this board.</div>`;
-  h += `<div class="pg-btns" id="pg-ask-btns">
-      <button class="pg-btn" id="pg-check">Check this row</button>
-      <button class="pg-btn pg-ghost" id="pg-skip">Skip</button>
-      <span class="pg-hint"><kbd>Enter</kbd> checks &middot; <kbd>S</kbd> skips</span>
+    <div class="pg-ask"><span class="pg-ask-t">What does it cover?</span>
+      <span class="pg-key"><span>${prMk("y")}Covers</span><span>${prMk("p")}Partial / synergy</span><span>${prMk("n")}Blank = does not cover</span></span></div>
+    ${prBoard(d)}
+    <div class="pg-btns" id="pg-ask-btns">
+      <button class="pg-btn" id="pg-check">Check answer</button>
+      <button class="pg-link" id="pg-skip">Skip</button>
+      <span class="pg-hint">Tap a box: once for <b>covers</b>, twice for <b>partial</b>, again to clear &middot; <kbd>Enter</kbd> checks &middot; <kbd>S</kbd> skips</span>
     </div>
+    ${left ? `<p class="pg-sub pg-left">${left} organism${left===1?"":"s"} your lectures have not reached yet ${left===1?"is":"are"} left off this board.</p>` : ""}
     <div id="pg-out"></div>
   </div>`;
-  return h;
 }
 
-/* The answer laid out under his own row, cell for cell, so the comparison is in place rather than
-   described in a sentence (12/07 7:12pm). */
-function prAnswerRow(d){
-  const cols = prCols(d), bands = prBands(cols);
-  /* The truth is covers(), the same predicate the Grid and prGrade() use - cv() returns {v,q} and has
-     no .y/.c, which I had invented. Reading it wrong made every answer cell say "does not cover"
-     while the teaching text under it correctly said the opposite. */
-  const cells = cols.map(b=>{
-    const yes = covers(d,b.id), cond = cv(d.cov[b.id]).v === "p";
-    const cls = yes ? (cond ? "pg-a-cond" : "pg-a-yes") : "pg-a-no";
-    return `<td class="pg-acell ${cls}">${yes?"&#10003;":"&#10007;"}${cond?'<sup>(?)</sup>':""}</td>`;
-  }).join("");
-  return `<div class="pg-answer">
-      <div class="pg-ts">What it actually covers</div>
-      <div class="pg-rowwrap"><table class="pg-row pg-ans-row"><thead><tr>`
-    + bands.map(([g,n])=>`<th class="pg-band pg-${GKEY[g]}" colspan="${n}">${g}</th>`).join("")
-    + `</tr><tr>` + cols.map(b=>`<th>${b.col}</th>`).join("")
-    + `</tr></thead><tbody><tr>${cells}</tr></tbody></table></div></div>`;
-}
-
+/* grade every live cell: ok = exact; close = right idea, wrong certainty (covers vs partial, or blank on a
+   partial); bad = the wrong answer outright */
 function prGrade(d){
-  const res = {miss:[], wrong:[], cond:[], n:0};
-  GBUGS.forEach(b=>{
-    if(!prLive(d,b)) return;
-    res.n++;
-    const should = covers(d,b.id), picked = PR.picks.has(b.id);
-    const td = $(`#p-practice td.pg-cell[data-bug="${b.id}"]`);
-    if(td){
-      td.classList.add("pg-graded");
-      td.classList.remove("pg-pick");
-      if(picked && should)       td.classList.add("pg-ok"),    td.innerHTML = '&#10003;';
-      else if(!picked && !should) td.classList.add("pg-okn"),   td.innerHTML = '&#10007;';
-      else if(!picked && should)  td.classList.add("pg-miss"),  td.innerHTML = '&#10003;<span class="pg-sub">missed</span>';
-      else                        td.classList.add("pg-wrong"), td.innerHTML = '&#10007;<span class="pg-sub">no</span>';
-    }
-    if(!picked && should) res.miss.push(b);
-    else if(picked && !should) res.wrong.push(b);
-    else if(cv(d.cov[b.id]).v === "p") res.cond.push(b);
+  const res = {cells:[], ok:0, close:0, bad:0, n:0};
+  prCols(d).forEach(b=>{
+    const truth = prTruth(d,b), pick = PR.picks.get(b.id) || "n";
+    const v = pick===truth ? "ok" : (truth==="p" || (pick==="p" && truth==="y")) ? "close" : "bad";
+    res.cells.push({b, truth, pick, v}); res[v]++; res.n++;
   });
   return res;
 }
+function prPaintGraded(res){
+  res.cells.forEach(c=>{
+    const td = $(`#p-practice td.pg-cell[data-bug="${c.b.id}"]`); if(!td) return;
+    td.classList.add("pg-graded", "pg-"+c.v);
+    td.removeAttribute("tabindex");
+    td.insertAdjacentHTML("beforeend", `<span class="pg-badge" aria-hidden="true">${c.v==="ok"?"&#10003;":c.v==="bad"?"&#10005;":"~"}</span>`);
+  });
+  /* the correct answer, directly beside/under his, cell for cell (12/07 7:12pm) */
+  const d = PR.q[PR.i];
+  const acell = c => { const label = c.truth==="y" ? "Covers" : c.truth==="p" ? prCond(d,c.b) : "No";
+    return `<td class="pg-acell pg-${c.truth}" title="${c.b.name}: ${label.replace(/<[^>]+>/g,"")}">${prMk(c.truth)}<span class="pg-st">${label}</span></td>`; };
+  const vt = $("#p-practice table.pg-vtable");
+  if(vt){
+    vt.classList.add("pg-checked");
+    res.cells.forEach(c=>{ const td = $(`#p-practice td.pg-cell[data-bug="${c.b.id}"]`); if(td) td.insertAdjacentHTML("afterend", acell(c)); });
+    return;
+  }
+  const tb = $("#p-practice table.pg-row tbody"); if(!tb) return;
+  tb.insertAdjacentHTML("beforeend", `<tr class="pg-ans-r"><td class="pg-rl">Correct</td>` + res.cells.map(acell).join("") + `</tr>`);
+}
 
-function prTeach(d,res){
-  let h = prAnswerRow(d);
-  const line = (b,cls,lead) => `<li class="${cls}"><span class="pg-org">${lead} ${b.name}</span> &mdash; ${whyCell(d,b)}</li>`;
-  if(res.miss.length) h += `<div class="pg-ts">You left these blank, but it does cover them</div><ul>`
-      + res.miss.map(b=>line(b,"pg-miss","Covers")).join("") + `</ul>`;
-  if(res.wrong.length) h += `<div class="pg-ts">You ticked these, and it does not cover them</div><ul>`
-      + res.wrong.map(b=>line(b,"pg-wrong","Does not cover")).join("") + `</ul>`;
-  if(res.cond.length) h += `<div class="pg-ts">Right, but conditional &mdash; know the condition</div><ul>`
-      + res.cond.map(b=>line(b,"pg-cond","Partial:")).join("") + `</ul>`;
+function prVerdict(res){
+  if(!res.close && !res.bad)
+    return `<div class="pg-verdict pg-v-good"><span class="pg-vi">&#10003;</span><div><b>Exactly right &mdash; all ${res.n}.</b>
+      <small>Read why each one is what it is, then move on when you are ready.</small></div></div>`;
+  if(!res.bad)
+    return `<div class="pg-verdict pg-v-close"><span class="pg-vi">~</span><div><b>Close &mdash; ${res.ok} of ${res.n} exact.</b>
+      <small>${res.close} ${res.close===1?"was":"were"} the right idea with the wrong certainty: covers versus partial. The condition is the testable part.</small></div></div>`;
+  return `<div class="pg-verdict pg-v-bad"><span class="pg-vi">&#10005;</span><div><b>${res.ok} of ${res.n} right.</b>
+    <small>${res.bad} wrong${res.close?` &middot; ${res.close} close (covers versus partial)`:""}. Each one is explained below.</small></div></div>`;
+}
 
-  /* 12/07 7:12pm: "the correct boxes should show up udnerneath and explain the drug". The drug gets
-     explained on EVERY answer, not only when he misses - a clean row is exactly when he wants to read
-     why he was right. */
-  const yes = prCols(d).filter(b=>covers(d,b.id));
-  const no  = prCols(d).filter(b=>!covers(d,b.id));
-  h += `<div class="pg-explain"><div class="pg-ts">${d.name} in one place</div><ul>`;
-  if(yes.length) h += `<li><span class="pg-org">Covers</span> &mdash; ${yes.map(b=>b.name).join(", ")}</li>`;
-  if(no.length)  h += `<li><span class="pg-org">Does not reach</span> &mdash; ${no.map(b=>b.name).join(", ")}</li>`;
-  if(d.route)    h += `<li><span class="pg-org">Route and reach</span> &mdash; ${routeTags(d.route)} ${d.reach||""}</li>`;
-  if(d.grp)      h += `<li><span class="pg-org">Class</span> &mdash; ${d.grp}</li>`;
-  h += `</ul>`;
-  if(d.key) h += `<div class="pg-keyn"><b>The key note:</b> ${d.key}</div>`;
-  h += `</div>`;
-  return `<div class="pg-teach">${h}</div>`;
+const PR_YOU = {y:"you said covers", p:"you said partial", n:"you left it blank"};
+function prTeach(d, res){
+  const line = c => {
+    const why = whyCell(d, c.b);
+    const you = c.v==="ok" ? "" : `<span class="pg-you pg-you-${c.v}">${PR_YOU[c.pick]}</span>`;
+    const cond = c.truth==="p" ? `<span class="pg-cond">${prCond(d,c.b)}</span>` : "";
+    return `<li><span class="pg-org">${c.b.name}</span>${cond}${you}<br>${why}</li>`;
+  };
+  const group = (k, title) => {
+    const cs = res.cells.filter(c=>c.truth===k).sort((a,b)=>(a.v==="ok")-(b.v==="ok"));
+    if(!cs.length) return "";
+    const off = cs.filter(c=>c.v!=="ok").length;
+    return `<div class="pg-grp pg-grp-${k}"><div class="pg-grp-h">${prMk(k)}${title} &middot; ${cs.length}${off?`<em>${off} to fix</em>`:""}</div>
+      <ul>${cs.map(line).join("")}</ul></div>`;
+  };
+  const row = (k, v) => hasTxt(v) && v !== "—" ? `<div class="pg-dr"><dt>${k}</dt><dd>${v}</dd></div>` : "";
+  const story = d.story ? row("Gram-positive pattern", d.story.gp) + row("Gram-negative pattern", d.story.gn) + row("Anaerobes &amp; atypicals", d.story.ot) : "";
+  return `<div class="pg-teach">
+    <div><h4 class="pg-teach-h">Cell by cell</h4><div class="pg-groups">
+      ${group("y","Covers")}${group("p","Partial / synergy")}${group("n","Does not cover")}</div></div>
+    <div><h4 class="pg-teach-h">${d.name} in one place</h4>
+      ${d.key ? `<div class="pg-keyn"><span class="pg-kh">The key note</span>${d.key}</div>` : ""}
+      <div class="pg-drug"><dl>
+        ${row("The answer to", d.hallmark)}
+        ${row("Mechanism", d.mech)}
+        ${story}
+        ${row("Route and reach", `${routeTags(d.route)} ${d.dist||""}`)}
+        ${row("Class", d.grp)}
+      </dl></div>
+    </div></div>`;
 }
 
 /* ---------- treat the bug ---------- */
 function prTreatCard(b){
-  const t = BUGTX[b.id];
-  return `<div class="pg-card">
-    <div class="pg-head" style="--rail:#4b6ea8">
-      <div class="pg-nm">${b.name}<small>${b.full||""}</small></div>
-      <div class="pg-meta">${t.added||""}</div>
+  const t = BUGTX[b.id], k = GKEY[b.group] || "ot";
+  const notes = asArr(t.note).filter(hasTxt);
+  return `<div class="pg-card" style="--rail:var(--${k})">
+    <div class="pg-head">
+      <div><div class="pg-eye"><i></i>${b.group}</div>
+        <div class="pg-nm">${b.name}${b.full?`<small>${b.full}</small>`:""}</div></div>
+      <div class="pg-meta"><span class="pg-tag">${t.added||""}</span></div>
     </div>
-    <div class="pg-ask">What do you give? <em>Say the first line out loud, then the alternative when it fails or the patient is allergic.</em></div>
-    ${PR.show ? `<div class="pg-ans"><b>First line:</b> ${t.first}
-        ${t.alt && t.alt!=="&mdash;" ? `<span class="pg-more"><b>If that fails, or allergy:</b> ${t.alt}</span>` : ""}
-        ${(t.note&&t.note.length) ? `<span class="pg-more"><b>What changes the answer:</b> ${t.note.join(" &middot; ")}</span>` : ""}</div>` : ""}
-    <div class="pg-btns">
-      ${PR.show ? `<button class="pg-btn" id="pg-got">I had it</button>
-                   <button class="pg-btn pg-ghost" id="pg-no">I missed it</button>`
-                : `<button class="pg-btn" id="pg-show">Show the answer</button>
-                   <button class="pg-btn pg-ghost" id="pg-skip">Skip</button>`}
-    </div></div>`;
+    <div class="pg-q">What do you give?</div>
+    <p class="pg-sub">Say the first line out loud, then what you use when it fails or the patient is allergic.</p>
+    ${PR.show ? `<div class="pg-ans"><span class="pg-ans-k">First line</span>${t.first}
+        ${hasTxt(t.alt) && t.alt!=="&mdash;" ? `<span class="pg-more"><span class="pg-ans-k">If that fails, or allergy</span>${t.alt}</span>` : ""}
+        ${notes.length ? `<span class="pg-more pg-warnline"><span class="pg-ans-k">What changes the answer</span><ul class="pg-ul">${notes.map(n=>`<li>${n}</li>`).join("")}</ul></span>` : ""}</div>
+      ${prCtx(b, t)}` : ""}
+    ${prQBtns()}</div>`;
+}
+
+/* The answer alone is a fact; the exam hands you the organism through its disease and its clue. So the reveal
+   also shows what it causes and how the question will describe it - the chain organism -> disease -> drug. */
+function prCtx(b, t){
+  const li = xs => `<ul class="pg-ul">${asArr(xs).filter(hasTxt).map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const dz = asArr(t.dz).filter(hasTxt), clue = asArr(b.clue).filter(hasTxt);
+  if(!dz.length && !clue.length) return "";
+  return `<div class="pg-ctx">
+    ${dz.length ? `<div class="pg-ctx-b"><span class="pg-ans-k">What it causes</span>${li(dz)}</div>` : ""}
+    ${clue.length ? `<div class="pg-ctx-b"><span class="pg-ans-k">How the question hands it to you</span>${li(clue)}</div>` : ""}
+  </div>`;
 }
 
 /* ---------- lecture questions ---------- */
 function prQCard(x){
-  return `<div class="pg-card">
-    <div class="pg-head" style="--rail:#7a5ea8">
-      <div class="pg-nm" style="font-size:15px">${x.topic}</div>
-      <div class="pg-meta">${x.tag}</div>
+  return `<div class="pg-card" style="--rail:var(--violet)">
+    <div class="pg-head">
+      <div><div class="pg-eye"><i></i>${x.topic}</div></div>
+      <div class="pg-meta"><span class="pg-tag">${x.tag}</span></div>
     </div>
     <div class="pg-q">${x.q}</div>
-    ${PR.show ? `<div class="pg-ans">${x.a}${x.more?`<span class="pg-more">${x.more}</span>`:""}</div>
+    ${PR.show ? `<div class="pg-ans"><span class="pg-ans-k">Answer</span>${x.a}${x.more?`<span class="pg-more"><span class="pg-ans-k">Why, and what he said</span>${x.more}</span>`:""}</div>
                  <div class="pg-src">${x.src}</div>` : ""}
-    <div class="pg-btns">
-      ${PR.show ? `<button class="pg-btn" id="pg-got">I had it</button>
-                   <button class="pg-btn pg-ghost" id="pg-no">I missed it</button>`
-                : `<button class="pg-btn" id="pg-show">Show the answer</button>
-                   <button class="pg-btn pg-ghost" id="pg-skip">Skip</button>`}
-    </div></div>`;
+    ${prQBtns()}</div>`;
+}
+function prQBtns(){
+  return PR.show
+    ? `<div class="pg-btns"><button class="pg-btn pg-good" id="pg-got">I had it</button>
+         <button class="pg-btn pg-warn" id="pg-no">I missed it</button>
+         <span class="pg-hint"><kbd>1</kbd> had it &middot; <kbd>2</kbd> missed it</span></div>`
+    : `<div class="pg-btns"><button class="pg-btn" id="pg-show">Show the answer</button>
+         <button class="pg-link" id="pg-skip">Skip</button>
+         <span class="pg-hint"><kbd>Enter</kbd> shows the answer &middot; <kbd>S</kbd> skips</span></div>`;
 }
 
 /* ---------- shell ---------- */
-const PR_MODES = [["spec","The spectrum game"],["treat","Treat the bug"],["quiz","Lecture questions"]];
+const PR_MODES = [["spec","Spectrum game"],["treat","Treat the bug"],["quiz","Lecture questions"]];
 const PR_INTRO = {
-  /* 12/07 7:12pm: the old blurb promised "it moves straight on", which is exactly the behaviour he
-     asked me to remove. A description that contradicts the thing it describes is worse than none. */
-  spec:"One drug at a time, its row of the grid blank. Tap the organisms you think it covers, then check. <b>Every answer shows you the real row underneath and explains the drug</b> &mdash; right or wrong &mdash; and nothing moves until you press Next.",
-  treat:"The other direction, which is the one the exam asks: <b>here is the organism, what do you give?</b> Say it before you reveal.",
+  /* 12/07 7:12pm: a description that contradicts the thing it describes is worse than none - this
+     one says exactly what happens: three answers per box, the real row underneath, nothing moves until Next. */
+  spec:"One drug at a time with its row of the Grid blank. Mark each organism <b>covers</b>, <b>partial / synergy</b>, or leave it blank. Checking lays the real row under yours and explains every cell.",
+  treat:"The direction the exam asks: <b>here is the organism, what do you give?</b> Say it before you reveal.",
   quiz:"Recall questions taken from the lectures themselves &mdash; his in-class polls, his vignettes, and the things he stopped to tell you to know. <b>Every one says where it came from.</b>"
 };
 
 function renderPractice(){
   const box = $("#practice");
   if(!PR.q.length) prQueue();
-  const cleared = PR.cleared.size, missed = PR.missed.size;
-  let h = `<div class="pg-modes">`;
-  PR_MODES.forEach(([k,label])=>{ h += `<button class="pg-m${PR.mode===k?" on":""}" data-m="${k}">${label}</button>`; });
-  if(missed) h += `<button class="pg-m${PR.onlyMissed?" on":""}" id="pg-only" title="Drill only the ones you have got wrong">Only my misses (${missed})</button>`;
-  h += `<span class="pg-score"><span>Streak<b class="${PR.streak>2?"pg-fire":""}">${PR.streak}</b></span>
-        <span>Best<b>${PR.best}</b></span><span>Cleared<b>${cleared}</b></span></span></div>
-        <p class="pg-intro">${PR_INTRO[PR.mode]}</p>`;
+  const missed = prMissedHere();
+  let h = `<div class="phead"><h2>Practice</h2><p>Active recall from your lectures. Every answer is explained, and nothing moves on until you press Next.</p></div>
+    <div class="pg-top"><div class="pg-seg" role="tablist">`;
+  PR_MODES.forEach(([k,label])=>{ h += `<button class="pg-m${PR.mode===k?" on":""}" data-m="${k}" role="tab" aria-selected="${PR.mode===k}">${label}</button>`; });
+  h += `</div>`;
+  if(missed) h += `<button class="pg-only${PR.onlyMissed?" on":""}" id="pg-only" title="Drill only the ones you have got wrong">${PR.onlyMissed?"Showing my misses":"Only my misses"} (${missed})</button>`;
+  h += `<div class="pg-stats"><div class="pg-stat${PR.streak>2?" pg-fire":""}"><span>Streak</span><b>${PR.streak}</b></div>
+        <div class="pg-stat"><span>Best</span><b>${PR.best}</b></div><div class="pg-stat" title="Items in this drill you have answered right at least once"><span>Cleared</span><b>${[...PR.cleared].filter(k=>k.startsWith(PR.mode + ":")).length}</b></div></div></div>
+    <p class="pg-intro">${PR_INTRO[PR.mode]}</p>`;
 
   if(PR.i >= PR.q.length){
-    h += `<div class="pg-card pg-done"><h3>${PR.q.length ? "That is the whole set." : "Nothing left in this set."}</h3>
-      <p>${PR.seen ? `You cleared <b>${PR.right}</b> of <b>${PR.seen}</b> this round.` : "Pick a drill above to start."}
+    const pct = PR.seen ? Math.round(100 * PR.right / PR.seen) : 0;
+    h += `<div class="pg-card pg-done">
+      ${PR.seen ? `<div class="pg-ring" style="--pct:${pct}"><span>${pct}%</span></div>` : ""}
+      <h3>${PR.q.length ? "That is the whole set." : "Nothing left in this set."}</h3>
+      <p>${PR.seen ? `You got <b>${PR.right}</b> of <b>${PR.seen}</b> right this round.` : "Pick a drill above to start."}
       ${missed ? ` <b>${missed}</b> still need another look.` : ""}</p>
-      <button class="pg-btn" id="pg-again">Go again</button>
-      ${missed ? ` <button class="pg-btn pg-ghost" id="pg-only2">Drill just my misses</button>` : ""}</div>`;
+      <div class="pg-btns"><button class="pg-btn" id="pg-again">Go again</button>
+      ${missed ? `<button class="pg-btn pg-ghost" id="pg-only2">Drill just my misses</button>` : ""}</div></div>`;
     box.innerHTML = h; prWire(); return;
   }
 
@@ -348,23 +431,21 @@ function renderPractice(){
   h += prProgress();
   h += PR.mode==="spec" ? prSpecCard(item) : PR.mode==="treat" ? prTreatCard(item) : prQCard(item);
   box.innerHTML = h;
-  /* restore any picks if this is a re-render of the same row */
-  if(PR.mode==="spec") PR.picks.forEach(id=>{ const td = $(`#p-practice td.pg-cell[data-bug="${id}"]`);
-    if(td){ td.classList.add("pg-pick"); td.setAttribute("aria-checked","true"); } });
   prWire();
   glossify(box);
+  /* Switching tabs re-renders this panel. A row he already checked must come back checked - with his
+     marks, the correct row and the teaching - not as a blank board that refuses clicks (caught in test). */
+  if(PR.mode==="spec" && PR.graded){ PR.graded = false; prCheck(); }
   $("#count").textContent = PR.mode==="spec" ? `${PR.q.length} agent${PR.q.length===1?"":"s"} in this round`
                           : PR.mode==="treat" ? `${PR.q.length} organism${PR.q.length===1?"":"s"} in this round`
                           : `${PR.q.length} question${PR.q.length===1?"":"s"} in this round`;
 }
 
-/* 12/08: the round used to give no sense of place - you answered into the dark with
-   no idea whether three were left or thirty. Position, a bar, and this round's score
-   so far, on one line above the card. */
+/* position, a bar, and this round's score so far, on one line above the card */
 function prProgress(){
   const n = PR.q.length, pos = Math.min(PR.i + 1, n);
   const pct = n ? Math.round(((pos - 1) / n) * 100) : 0;
-  const acc = PR.seen ? ` &middot; <b>${PR.right}</b>/${PR.seen} clean so far` : "";
+  const acc = PR.seen ? ` &middot; <b>${PR.right}</b> of ${PR.seen} right` : "";
   return `<div class="pg-prog">
     <div class="pg-prog-track"><div class="pg-prog-fill" style="width:${pct}%"></div></div>
     <div class="pg-prog-n"><b>${pos}</b> of ${n}${acc}</div>
@@ -373,101 +454,87 @@ function prProgress(){
 
 function prNext(ok, id){
   PR.seen++;
-  if(ok){ PR.right++; PR.streak++; PR.best = Math.max(PR.best, PR.streak); PR.cleared.add(id); PR.missed.delete(id); }
-  else  { PR.streak = 0; PR.missed.add(id); }
-  PR.i++; PR.picks = new Set(); PR.graded = false; PR.show = false;
+  const k = prKey(id);
+  if(ok){ PR.right++; PR.streak++; PR.best = Math.max(PR.best, PR.streak); PR.cleared.add(k); PR.missed.delete(k); }
+  else  { PR.streak = 0; PR.missed.add(k); }
+  prSave();
+  PR.i++; PR.picks = new Map(); PR.graded = false; PR.show = false;
   renderPractice();
+  window.scrollTo({top:0, behavior:"smooth"});
 }
+function prSkip(){ PR.streak = 0; PR.i++; PR.picks = new Map(); PR.graded = false; PR.show = false; renderPractice(); }
 
-/* One definition of "this cell is chosen", used by the mouse, the keyboard and the
-   re-render that restores picks - so the three can never drift apart. */
-function prToggle(td){
-  const id = td.dataset.bug, on = !PR.picks.has(id);
-  if(on) PR.picks.add(id); else PR.picks.delete(id);
-  td.classList.toggle("pg-pick", on);
-  td.setAttribute("aria-checked", on ? "true" : "false");
+function prCheck(){
+  if(PR.graded) return;
+  PR.graded = true;
+  const ask = $("#pg-ask-btns"); if(ask) ask.remove();   /* check/skip are spent */
+  const d = PR.q[PR.i], res = prGrade(d), clean = !res.close && !res.bad;
+  prPaintGraded(res);
+  /* 12/07 7:12pm: "only hwen i click next it should move onto the next one". No setTimeout, no
+     advancing on a clean row - getting it right is when he most wants to read why. */
+  $("#pg-out").innerHTML = prVerdict(res) + prTeach(d, res)
+    + `<div class="pg-btns"><button class="pg-btn" id="pg-next">Next drug &rarr;</button>
+         <span class="pg-hint"><kbd>Enter</kbd> for the next one</span></div>`;
+  glossify($("#pg-out"));
+  $("#pg-next").addEventListener("click", ()=>prNext(clean, d.id));
 }
 
 function prWire(){
-  $$("#practice .pg-modes .pg-m[data-m]").forEach(b=>b.addEventListener("click", ()=>{
-    PR.mode = b.dataset.m; PR.streak = 0; PR.seen = 0; PR.right = 0; prQueue(); renderPractice();
+  $$("#practice .pg-m[data-m]").forEach(b=>b.addEventListener("click", ()=>{
+    if(PR.mode === b.dataset.m) return;
+    PR.mode = b.dataset.m; PR.streak = 0; PR.seen = 0; PR.right = 0;
+    if(!prMissedHere()) PR.onlyMissed = false;   /* nothing missed in this drill: show the whole set */
+    prQueue(); renderPractice();
   }));
   const only = $("#pg-only") || $("#pg-only2");
-  if(only) only.addEventListener("click", ()=>{ PR.onlyMissed = !PR.onlyMissed; prQueue(); renderPractice(); });
+  if(only) only.addEventListener("click", ()=>{ PR.onlyMissed = !PR.onlyMissed; PR.seen = 0; PR.right = 0; prQueue(); renderPractice(); });
   const again = $("#pg-again");
   if(again) again.addEventListener("click", ()=>{ PR.seen = 0; PR.right = 0; prQueue(); renderPractice(); });
+  const sk = $("#pg-skip"); if(sk) sk.addEventListener("click", prSkip);
 
   if(PR.mode==="spec"){
-    $$("#practice td.pg-cell").forEach(td=>td.addEventListener("click", ()=>{
-      if(PR.graded) return;   /* no un-clickable cells on the board any more (12/07 7:12pm) */
-      prToggle(td);
-    }));
-    /* Keyboard on the board. Space toggles the focused cell, which is what the
-       checkbox role means - and ONLY Space. Enter deliberately falls through to
-       the panel handler below, because clicking a cell with the mouse leaves that
-       cell focused: if Enter toggled here, the Enter that was meant to check the
-       row would silently untick the last cell you tapped instead. */
-    $$("#practice td.pg-cell").forEach(td=>td.addEventListener("keydown", e=>{
-      if(e.key!==" ") return;
-      e.preventDefault(); e.stopPropagation();
-      if(!PR.graded) prToggle(td);
-    }));
-    const chk = $("#pg-check");
-    if(chk) chk.addEventListener("click", ()=>{
-      if(PR.graded) return;
-      PR.graded = true;
-      const ask = $("#pg-ask-btns"); if(ask) ask.style.display = "none";   /* check/skip are spent */
-      const d = PR.q[PR.i], res = prGrade(d), bad = res.miss.length + res.wrong.length;
-      const out = $("#pg-out");
-      /* 12/07 7:12pm: "only hwen i click next it should move onto the next one". No setTimeout, no
-         advancing on a clean row. This SUPERSEDES the 12/07 12:50pm "a clean row advances by itself",
-         which was my idea and was wrong - getting it right is when he most wants to read why. */
-      out.innerHTML = (!bad
-          ? `<div class="pg-verdict pg-good">Clean row &mdash; all ${res.n} right.<small>Read it through, then move on when you are ready.</small></div>`
-          : `<div class="pg-verdict pg-bad">${bad} cell${bad===1?"":"s"} off out of ${res.n}.
-             <small>${res.miss.length?`${res.miss.length} missed`:""}${res.miss.length&&res.wrong.length?" &middot; ":""}${res.wrong.length?`${res.wrong.length} ticked that it does not cover`:""}.</small></div>`)
-        + prTeach(d,res)
-        + `<div class="pg-btns"><button class="pg-btn" id="pg-next">Next drug &rarr;</button>
-             <span class="pg-hint"><kbd>Enter</kbd> for the next one</span></div>`;
-      glossify(out);
-      $("#pg-next").addEventListener("click", ()=>prNext(!bad, d.id));
+    $$("#practice td.pg-cell").forEach(td=>{
+      td.addEventListener("click", ()=>{ if(!PR.graded) prCycle(td); });
+      /* Space cycles the focused cell - and ONLY Space. Enter falls through to the panel handler,
+         because clicking a cell leaves it focused: if Enter acted on the cell, the Enter meant to
+         check the row would change the last cell you tapped instead. */
+      td.addEventListener("keydown", e=>{
+        if(e.key!==" ") return;
+        e.preventDefault(); e.stopPropagation();
+        if(!PR.graded) prCycle(td);
+      });
     });
-    const sk = $("#pg-skip");
-    if(sk) sk.addEventListener("click", ()=>{ PR.streak = 0; PR.i++; PR.picks = new Set(); renderPractice(); });
-
-    /* Enter grades the row, then Enter again moves on; S skips. renderPractice()
-       rebuilds the panel and calls prWire() again, so the previous handler is taken
-       off first - otherwise every re-render would stack another copy and one press
-       would fire five times. */
-    if(PR.key) document.removeEventListener("keydown", PR.key);
-    PR.key = e=>{
-      if(!$("#p-practice.on")) return;                       /* another tab is open */
-      if(e.metaKey || e.ctrlKey || e.altKey) return;
-      if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-      if(e.key==="Enter"){
-        e.preventDefault();
-        const b = $("#pg-next") || $("#pg-check");
-        if(b) b.click();
-      } else if(e.key==="s" || e.key==="S"){
-        const b = $("#pg-skip"); if(b){ e.preventDefault(); b.click(); }
-      }
-    };
-    document.addEventListener("keydown", PR.key);
+    const chk = $("#pg-check"); if(chk) chk.addEventListener("click", prCheck);
   } else {
-    const sh = $("#pg-show");
-    if(sh) sh.addEventListener("click", ()=>{ PR.show = true; renderPractice(); });
-    const sk = $("#pg-skip");
-    if(sk) sk.addEventListener("click", ()=>{ PR.streak = 0; PR.i++; PR.show = false; renderPractice(); });
+    const sh = $("#pg-show"); if(sh) sh.addEventListener("click", ()=>{ PR.show = true; renderPractice(); });
+    const id = PR.q[PR.i] && PR.q[PR.i].id;
     const got = $("#pg-got"), no = $("#pg-no");
-    const id = PR.q[PR.i] && (PR.q[PR.i].id || PR.q[PR.i].id);
     if(got) got.addEventListener("click", ()=>prNext(true, id));
     if(no)  no.addEventListener("click", ()=>prNext(false, id));
   }
+
+  /* One keyboard handler for the whole tab. renderPractice() rebuilds the panel and calls prWire() again,
+     so the previous handler comes off first - otherwise one press would fire once per render. */
+  if(PR.key) document.removeEventListener("keydown", PR.key);
+  PR.key = e=>{
+    if(!$("#p-practice.on")) return;                       /* another tab is open */
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    const click = sel => { const b = $(sel); if(b){ e.preventDefault(); b.click(); return true; } return false; };
+    if(e.key==="Enter"){
+      if(e.target.closest && e.target.closest("button")) return;   /* a focused button handles its own Enter */
+      click("#pg-next") || click("#pg-check") || click("#pg-show") || click("#pg-again");
+    } else if(e.key==="s" || e.key==="S"){ click("#pg-skip"); }
+    else if(e.key==="1"){ click("#pg-got"); }
+    else if(e.key==="2"){ click("#pg-no"); }
+  };
+  document.addEventListener("keydown", PR.key);
 }
 
 /* ---------- the gate ----------
    The game must never teach something the Grid does not say, and a question must never appear
-   without a lecture behind it. Run with checkFlows/checkPanels/checkToolbar before shipping. */
+   without a lecture behind it. Run with checkFlows/checkPanels/checkToolbar before shipping -
+   AFTER opening every tab, or it is testing an empty panel (12/08). */
 function checkPractice(){
   const bad = [];
   /* 1. every drilled cell agrees with the grid cell for the same drug and organism */
@@ -479,10 +546,15 @@ function checkPractice(){
     /* a cell he can be marked wrong on must be able to explain itself */
     if(!c.q && whyCell(d,b)==="Not specifically addressed in lecture." && covers(d,b.id))
       bad.push(`${d.id}/${b.id}: drilled as "covers" but has no teaching line (cw) to show on a miss`);
+    /* 12/08: partial is now an ANSWER he gives, so every partial cell must say what the condition is */
+    if(!c.q && c.v==="p" && !hasTxt(d.covNote && d.covNote[b.id]))
+      bad.push(`${d.id}/${b.id}: partial cell with no covNote - the game cannot teach the condition`);
+    /* the game's three states are the grid's three values, exactly */
+    const t = prTruth(d,b);
+    if((c.v===1 && t!=="y") || (c.v==="p" && t!=="p") || (c.v===0 && t!=="n"))
+      bad.push(`${d.id}/${b.id}: game truth ${t} disagrees with grid value ${c.v}`);
   }));
-  /* 1b. the round the game offers is the same set the Grid shows under the same filter.
-         Caught in test on 12/07: the lecture-filter values are "day|12/03" / "lec|12/03 \u00b7 L48",
-         and a second, home-made reading of them silently emptied every round. */
+  /* 1b. the round the game offers is the same set the Grid shows under the same filter */
   {
     const keep = state.lec;
     [""].concat($$("#lec option").map(o=>o.value).filter(Boolean)).forEach(v=>{
@@ -491,6 +563,20 @@ function checkPractice(){
       if(mine !== grid) bad.push(`lecture filter ${v||"(all)"}: practice offers ${mine} agents, the grid shows ${grid}`);
     });
     state.lec = keep;
+  }
+  /* 1c. the grader: exact answers are right, and covers-vs-partial is "close", never "right" */
+  {
+    const d = DRUGS.find(x=>GBUGS.some(b=>prLive(x,b) && prTruth(x,b)==="p"));
+    if(d){
+      const keep = PR.picks, keepQ = PR.q, keepI = PR.i;
+      PR.picks = new Map(prCols(d).filter(b=>prTruth(d,b)!=="n").map(b=>[b.id, prTruth(d,b)]));
+      let r = prGrade(d);
+      if(r.ok !== r.n) bad.push(`grader: an exact answer for ${d.id} scored ${r.ok}/${r.n}`);
+      PR.picks = new Map(prCols(d).filter(b=>prTruth(d,b)!=="n").map(b=>[b.id, "y"]));
+      r = prGrade(d);
+      if(!r.close) bad.push(`grader: marking a partial cell of ${d.id} as covers did not score "close"`);
+      PR.picks = keep; PR.q = keepQ; PR.i = keepI;
+    }
   }
   /* 2. every drill has something to drill */
   if(!DRUGS.length) bad.push("spectrum game has no agents");
@@ -507,18 +593,9 @@ function checkPractice(){
   /* 4. the tab is wired like every other tab */
   if(!$('.tab[data-p="practice"]')) bad.push("no Practice tab button");
   if(!$("#p-practice")) bad.push("no #p-practice panel");
-  /* 5. NO CLASS-NAME COLLISION.
-     12/06 lesson: ".gl was already the glossary grid's class; grep a class name before using it."
-     12/07: I did it again - this tab first used ".pc", which is this file's RESULT-CHIP class
-     (display:inline-flex), so every cell of the game wrapped onto a second line. Every practice
-     class is now prefixed pg-, and this check fails if any rule outside the Practice tab styles
-     one of them. It turns a mistake I have now made twice into something the build catches. */
-  /* 12/08: the CSS used to be one inline <style>, so one try/catch round the
-     whole walk was enough. Now the page also links Google Fonts, and reading
-     a cross-origin sheet's cssRules throws - which killed the walk and made
-     this guard abstain. A guard that can answer "I don't know" and still pass
-     is not a guard, so: skip sheets that are not ours, and fail loudly if our
-     own stylesheet is the one that could not be read. */
+  /* 5. NO CLASS-NAME COLLISION (12/06 .gl, 12/07 .pc): every practice class is pg- prefixed, and this
+     fails if any rule outside the Practice tab styles one of them. Cross-origin sheets are skipped,
+     and failing to read our own sheet FAILS - a guard that can abstain is not a guard (12/08). */
   let sels = [], readOurs = false;
   for(const ss of document.styleSheets){
     let rules = null;
@@ -526,7 +603,8 @@ function checkPractice(){
     if(rules === null) continue;                       /* cross-origin: not ours */
     if(ss.href && !/\/drugs\.css(\?|$)/.test(ss.href)) continue;
     readOurs = true;
-    for(const r of rules) if(r.selectorText) sels.push(r.selectorText);
+    const walk = list => { for(const r of list){ if(r.selectorText) sels.push(r.selectorText); if(r.cssRules) walk(r.cssRules); } };
+    walk(rules);
   }
   if(!readOurs) bad.push("could not read drugs.css to audit practice class names");
   else {
@@ -538,19 +616,10 @@ function checkPractice(){
       sels.forEach(sel=>{ if(re.test(sel) && !/#p-practice|\.pg-/.test(sel))
         bad.push(`practice class .${c} is also styled outside the Practice tab by "${sel}" - rename it`); });
     });
-    /* And the reverse: a practice element must not be wearing a class this file
-       styles elsewhere - UNLESS the sharing is deliberate.
-
-       12/08: this half was crying wolf. Opened the Practice tab and it reported
-       seven collisions every time, all of them intentional: .on is how every tab
-       in this file marks the active control, .gterm is written in by glossify()
-       after the panel renders, and .rt / .rt-* are the route tags, reused exactly
-       so a route reads the same here as in the Grid. A check that fails on a
-       correct page is worse than no check, because the next real collision is
-       just one more line in a list you have learned to ignore. So the shared ones
-       are named here, deliberately and in one place, and anything NOT on this list
-       still fails - which is the case the guard was written for. */
-    const SHARED = new Set(["on","gterm","rt"]);
+    /* And the reverse, with the DELIBERATE shares named in one place: .on marks the active control
+       everywhere, .gterm is written in by glossify(), .rt / .rt-* are the route tags (a route reads the
+       same here as on the Grid), and .phead is the page title every tab shares. Anything else fails. */
+    const SHARED = new Set(["on","gterm","rt","phead"]);
     const shared = c => SHARED.has(c) || /^rt-/.test(c);
     const foreign = new Set();
     sels.forEach(sel=>(sel.match(/\.[a-z][a-z0-9-]*/gi)||[]).forEach(c=>{ if(!c.startsWith(".pg-")) foreign.add(c.slice(1)); }));
