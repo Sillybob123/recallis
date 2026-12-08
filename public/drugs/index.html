@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Same policy the app ships (vite.config.ts injects it there). This page is
+     copied verbatim out of public/, so Vite never sees it and cannot inject
+     anything - the tag has to be written here by hand. Everything the page
+     needs is same-origin, so no inline script and no third-party host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta name="description" content="Antibiotic coverage grid, organism pages, diagnostic flowcharts and a practice game for the BHD Bugs &amp; Drugs block.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Drugs &amp; Bugs — BHD Exam 3 · Recallis</title>
+<link rel="stylesheet" href="./drugs.css">
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand"><h1>Drugs <em>&amp;</em> Bugs</h1><span class="sub" id="sub"></span></div>
+    <nav class="tabs">
+      <button class="tab on" data-p="grid">The Grid</button>
+      <button class="tab" data-p="drugs">Drugs</button>
+      <button class="tab" data-p="bugs">Bugs</button>
+      <button class="tab" data-p="flow">Flowcharts</button>
+      <button class="tab" data-p="practice">Practice</button>
+      <button class="tab" data-p="lists">Lists to Know</button>
+      <button class="tab" data-p="gloss">Glossary</button>
+    </nav>
+  </div>
+  <div class="bar">
+    <span class="tb" data-ctrl="q"><input type="search" id="q" placeholder="drug, bug, use, mechanism…" aria-label="Search"></span>
+    <span class="tb" data-ctrl="grp"><span class="sep"></span>
+    <span class="lbl">Group by</span>
+    <select id="grp" aria-label="Group by">
+      <option value="grp">Drug class</option>
+      <option value="mech">Mechanism</option>
+      <option value="route">Route (IV / oral)</option>
+      <option value="added">Lecture</option>
+      <option value="spec">Spectrum shape</option>
+      <option value="none">No grouping</option>
+    </select></span>
+    <span class="tb" data-ctrl="lec"><span class="sep"></span>
+    <span class="lbl">Lecture</span>
+    <select id="lec" aria-label="Filter by lecture date"><option value="">All lectures</option></select></span>
+    <span class="tb" data-ctrl="only"><span class="sep"></span>
+    <span class="lbl">Only</span>
+    <button class="chip" data-f="mrsa">MRSA</button>
+    <button class="chip" data-f="pseudo">Pseudomonas</button>
+    <button class="chip" data-f="esbl">ESBL</button>
+    <button class="chip" data-f="anaer">Anaerobes</button>
+    <button class="chip" data-f="oral">Oral</button>
+    <button class="chip" data-f="bl">&beta;-lactams</button></span>
+    <span class="tb" data-ctrl="cover"><span class="sep"></span>
+    <button class="chip" id="cover">Cover answers</button></span>
+    <span class="tb" data-ctrl="reset"><button class="chip" id="reset">Reset</button></span>
+    <span class="tb" data-ctrl="count"><span class="count" id="count"></span></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="panel on" id="p-grid">
+    
+    <div class="gridwrap"><table class="grid" id="grid"></table></div>
+    <div class="legend">
+      <i><span class="sw c-y"></span> covers it</i>
+      <i><span class="sw c-n"></span> does not cover</i>
+      <i><span class="sw c-p"></span> <b style="color:#c0883a">✓ / ✕</b> in amber = conditional — the cell says when</i>
+      <i><span class="sw c-y c-q"></span><sup class="qm">(?)</sup> answer given, but not taught in your lectures yet</i>
+      <i>Based on <i style="font-style:italic">in vitro</i> spectrum as taught; in practice other factors decide which agent is preferred.</i>
+    </div>
+  </section>
+  <section class="panel" id="p-drugs"><div class="cards" id="drugcards"></div></section>
+  <section class="panel" id="p-bugs"><div class="cards" id="bugcards"></div></section>
+  <section class="panel" id="p-flow"></section>
+  <section class="panel" id="p-practice"><div id="practice"></div></section>
+  <section class="panel" id="p-lists"><div id="lists"></div></section>
+  <section class="panel" id="p-gloss">
+    <div class="sheet"><h2>Every abbreviation in this file</h2>
+      <p class="lead">Anything with a dotted underline anywhere on the page is in here — hover it instead of coming back.</p>
+      <div class="gl" id="glossbox"></div>
+    </div>
+  </section>
+</div>
+
+<div id="tip" role="dialog"></div>
+<!-- Load order matters: these are classic scripts sharing one global scope,
+     exactly as the single <script> block did before the split. data.js has to
+     be parsed before app.js reads it, and app.js renders the page before
+     practice.js wires the Practice tab onto it. -->
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+<script src="./practice.js"></script>
+</body>
+</html>
