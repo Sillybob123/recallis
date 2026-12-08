@@ -183,34 +183,51 @@ function renderGrid(){
 }
 
 /* ---------- drug cards ---------- */
-function covPills(d){
-  const p = GBUGS.filter(b=>covers(d,b.id))
-    .map(b=>`<span class="pill y">${b.name}${cv(d.cov[b.id]).v==="p"?" (partial)":""}</span>`).join("");
-  return p || '<span class="pill n">Nothing on the grid</span>';
+/* 12/08 redesign: the coverage pills ("MRSA · MSSA (partial) · …") became a strip in the
+   grid's own shape language - filled = covers, ring = conditional, dash = does not - so a
+   card reads like its row on the Grid instead of like a second, different summary of it.
+   Every cell of the strip opens the same explanation the Grid cell does. */
+function covState(d, id){
+  const c = cv(d.cov[id]);
+  return {k: c.v===1 ? "y" : c.v==="p" ? "p" : "n", q: c.q,
+          label: c.v===1 ? "covers" : c.v==="p" ? ((d.covNote && d.covNote[id]) || "conditional").replace(/<[^>]+>/g,"") : "does not cover"};
 }
+function covStrip(d){
+  const groups = [...new Set(GBUGS.map(b=>b.group))];
+  return `<div class="cstrip">${groups.map(g=>`<div class="cs-g cs-${GKEY[g]}"><div class="cs-gh">${g}</div><div class="cs-cells">`
+    + GBUGS.filter(b=>b.group===g).map(b=>{ const s = covState(d, b.id);
+        return `<span class="cs-c cs-${s.k}${s.q?" cs-q":""}" data-drug="${d.id}" data-bug="${b.id}" title="${b.name}: ${s.label}${s.q?" (not taught yet)":""}">`
+             + `<i class="cs-m"></i><em>${b.col}</em></span>`; }).join("")
+    + `</div></div>`).join("")}</div>`;
+}
+const dcRow = (k, v, cls) => hasTxt(v) && v !== "—" ? `<div class="dc-r ${cls||""}"><dt>${k}</dt><dd>${v}</dd></div>` : "";
 function renderDrugs(){
   const list = DRUGS.filter(matches);
   $("#drugcards").innerHTML = list.length ? list.map(d=>`
-    <div class="card" style="--rail:${rail(d)}">
-      <h3>${d.name}</h3>
-      <div class="csub">${d.sub}</div>
-      ${d.hallmark?`<div class="hall"><b>The answer to:</b> ${d.hallmark}</div>`:""}
-      <div class="badges"><span class="badge">${d.grp}</span><span class="badge ${d.preview?"prev":"new"}">${d.added}</span><span class="badge">${d.oral?"oral option":"IV only"}</span></div>
-      <div class="row"><div class="k">Mechanism</div><div class="v">${d.mech}</div></div>
-      <div class="row"><div class="k">Why it exists</div><div class="v">${d.why}</div></div>
-      <div class="row" style="border:0;padding-bottom:2px"><div class="k">Remember it by</div><div class="v">${hookBlocks(d)}${d.nameHook&&d.nameHook!=="—"?`<div class="mini" style="margin-top:-2px"><b>The name:</b> ${d.nameHook}</div>`:""}</div></div>
-      ${d.story?`
-      <div class="row"><div class="k">Gram-positive<br>pattern</div><div class="v">${d.story.gp}</div></div>
-      <div class="row"><div class="k">Gram-negative<br>pattern</div><div class="v">${d.story.gn}</div></div>
-      <div class="row"><div class="k">Anaerobes &amp;<br>atypicals</div><div class="v">${d.story.ot}</div></div>`:""}
-      <div class="row"><div class="k">Covers</div><div class="v">${covPills(d)}</div></div>
-      <div class="row"><div class="k">Treats</div><div class="v"><ul class="tight">${d.treats.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>
-      <div class="row"><div class="k">Misses</div><div class="v">${d.holes.map(h=>`<span class="pill n">${h}</span>`).join("")}</div></div>
-      ${d.pk&&d.pk!=="—"?`<div class="row"><div class="k">In the body</div><div class="v">${d.pk}</div></div>`:""}
-      ${d.res&&d.res!=="—"?`<div class="row"><div class="k">Beaten by</div><div class="v">${d.res}</div></div>`:""}
-      ${d.adv&&d.adv!=="—"?`<div class="row"><div class="k">Adverse</div><div class="v">${d.adv}</div></div>`:""}
-      ${d.pearls&&d.pearls.length?`<div class="row"><div class="k">Pearls</div><div class="v"><ul class="tight">${d.pearls.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`:""}
-    </div>`).join("") : '<div class="empty">Nothing matches those filters.</div>';
+    <article class="dcard" style="--rail:${rail(d)}">
+      <header class="dc-h">
+        <div class="dc-eye"><span class="dc-dot"></span>${d.grp}</div>
+        <h3 class="dc-name">${d.name}</h3>
+        <div class="dc-sub">${d.sub}</div>
+        <div class="dc-tags"><span class="dc-tag">${d.added}</span><span class="dc-tag">${d.oral?"Oral option":"IV only"}</span>${routeTags(d.route)}</div>
+      </header>
+      ${d.hallmark?`<div class="dc-hall"><span class="dc-hall-k">The answer to</span>${d.hallmark}</div>`:""}
+      ${covStrip(d)}
+      <dl class="dc-rows">
+        ${dcRow("Mechanism", d.mech)}
+        ${dcRow("Why it exists", d.why)}
+        ${dcRow("Remember it by", hookBlocks(d) + (d.nameHook && d.nameHook!=="—" ? `<div class="dc-name-hook"><b>The name:</b> ${d.nameHook}</div>` : ""), "dc-hooks")}
+        ${d.story ? dcRow("Gram-positive pattern", d.story.gp) + dcRow("Gram-negative pattern", d.story.gn) + dcRow("Anaerobes &amp; atypicals", d.story.ot) : ""}
+        ${dcRow("Treats", `<ul class="dc-ul">${d.treats.map(x=>`<li>${x}</li>`).join("")}</ul>`)}
+        ${dcRow("Misses", d.holes.map(h=>`<span class="pill n">${h}</span>`).join(""))}
+        ${dcRow("In the body", d.pk)}
+        ${dcRow("Beaten by", d.res)}
+        ${dcRow("Adverse", d.adv)}
+        ${d.pearls && d.pearls.length ? dcRow("Pearls", `<ul class="dc-ul">${d.pearls.map(x=>`<li>${x}</li>`).join("")}</ul>`) : ""}
+      </dl>
+    </article>`).join("") : '<div class="empty">Nothing matches those filters.</div>';
+  if($("#p-drugs").classList.contains("on"))
+    $("#count").textContent = `${list.length} of ${DRUGS.length} agents`;
 }
 
 /* ---------- bug cards ---------- */
@@ -219,53 +236,59 @@ function coveredBy(bid){
   return hits.length ? hits.map(d=>`<span class="pill ${d.preview?"prev":"y"}">${d.pill||d.name}${cv(d.cov[bid]).v==="p"?" *":""}${d.preview?" · next lecture":""}</span>`).join("")
                      : '<span class="pill n">Nothing taught so far</span>';
 }
+/* 12/08 redesign. HIS RULE (12/05): "all the bugs we learned abotu and how we learned to treat them...
+   so i can see it clearly". It used to be a seven-column table whose virulence column made every row
+   400px tall, followed by a second set of cards repeating half of it. Now ONE card per organism, in his
+   12/06 order - how to identify, virulence, clinical, treatment, exam clue - so nothing is said twice
+   and nothing he asked for (virulence, capsule, first/second line, what changes the answer) is lost. */
+function bugTreat(b, t){
+  if(!t) return `<p class="bc-p">${b.cover||"Not covered in lecture yet."}</p>`;
+  const step = (k, cls, v) => hasTxt(v) ? `<div class="bc-step"><span class="tg ${cls}">${k}</span><div class="bc-ans">${v}</div></div>` : "";
+  const notes = asArr(t.note).filter(hasTxt);
+  return `<div class="bc-ladder">${step("First line","t1",t.first)}${step("Second line","t2",t.alt)}</div>`
+    + (notes.length ? `<div class="fp-warn"><div class="wh"><span class="wi">!</span>What changes the answer</div>${ul(notes)}</div>` : "")
+    + (t.beyond ? `<div class="fp-beyond"><span class="bt">Beyond the slides</span>${t.beyond}</div>` : "");
+}
 function renderBugs(){
   const q = state.q.toLowerCase();
-  const hit = b => (!q || JSON.stringify(b).toLowerCase().includes(q)) && lecOK(b);
+  const hit = b => (!q || JSON.stringify(b).toLowerCase().includes(q) || JSON.stringify(BUGTX[b.id]||{}).toLowerCase().includes(q)) && lecOK(b);
   const list = BUGS.filter(hit);
-
-  /* HIS RULE (12/05): "all the bugs we learned abotu and how we learned to treat them... so i can see
-     it clearly". The grid reads drug -> bug; this reads bug -> drug, every organism on one screen. */
   const BANDS = [["Gram-positive","gp"],["Gram-negative","gn"],["Other","ot"]];
-  let rows = "";
+  const inBand = g => list.filter(b=>b.group===g);
+  let html = `<div class="phead"><h2>Bugs</h2>
+      <p>Every organism taught so far: how to identify it, what it causes, and what you give for it. Click a name or a drug for its full card.</p></div>`;
+  const jump = BANDS.filter(([g])=>inBand(g).length)
+    .map(([g,k])=>`<a class="bj bj-${k}" href="#bugs-${k}">${g}<span>${inBand(g).length}</span></a>`).join("");
+  if(jump) html += `<nav class="bjump" aria-label="Jump to group">${jump}</nav>`;
   BANDS.forEach(([g,k])=>{
-    const inBand = list.filter(b=>b.group===g && BUGTX[b.id]);
-    if(!inBand.length) return;
-    rows += `<tr class="band ${k}"><td colspan="7">${g}</td></tr>`;
-    inBand.forEach(b=>{
+    const bugs = inBand(g); if(!bugs.length) return;
+    html += `<h3 class="bsec bsec-${k}" id="bugs-${k}">${g}<span>${bugs.length} organism${bugs.length===1?"":"s"}</span></h3>`;
+    bugs.forEach(b=>{
       const t = BUGTX[b.id];
-      rows += `<tr class="b">
-        <td><span class="bn" data-bug="${b.id}">${b.name}</span><span class="bf">${b.full}</span>
-            <span class="lecb">${t.added}</span></td>
-        <td class="idt"><div class="pcs">${asArr(t.ident).map(c=>Array.isArray(c)?pchip(c):c).join("")}</div></td>
-        <td class="vrc">${virCell(t)}</td>
-        <td>${ul(t.dz)}</td>
-        <td class="fst"><span>${t.first}</span></td>
-        <td class="alt"><span>${t.alt}</span></td>
-        <td class="nte">${ul(t.note)}</td></tr>`;
+      const ident = t ? asArr(t.ident).map(c=>Array.isArray(c)?pchip(c):c).join("") : "";
+      html += `<article class="bcard bc-${k}" id="bug-${b.id}">
+        <div class="bc-id">
+          <h4 class="bc-name"><span class="bn" data-bug="${b.id}">${b.name}</span></h4>
+          <div class="bc-full">${b.full}</div>
+          ${t && t.added ? `<div class="bc-tags"><span class="dc-tag">${t.added}</span></div>` : ""}
+          ${hasTxt(b.what) ? `<p class="bc-what">${b.what}</p>` : ""}
+          ${ident ? `<div class="bc-sec bc-ident"><div class="bc-h">How to identify</div><div class="pcs">${ident}</div></div>` : ""}
+          ${hasTxt(b.why) ? `<div class="bc-sec bc-why"><div class="bc-h">Why it behaves this way</div><p class="bc-p">${b.why}</p></div>` : ""}
+        </div>
+        <div class="bc-mid">
+          <div class="bc-sec bc-vir"><div class="bc-h">Virulence</div>${virCell(t)}</div>
+          ${t && asArr(t.dz).filter(hasTxt).length ? `<div class="bc-sec bc-dz"><div class="bc-h">Clinical</div>${ul(t.dz)}</div>` : ""}
+        </div>
+        <div class="bc-right">
+          <div class="bc-sec bc-tx"><div class="bc-h">Treatment</div>${bugTreat(b, t)}
+            ${b.grid ? `<div class="bc-grid"><span class="bc-gl">On the grid</span><span class="pills">${coveredBy(b.id)}</span></div>` : ""}</div>
+          ${asArr(b.clue).filter(hasTxt).length ? `<div class="bc-sec bc-hy"><div class="bc-h">Exam clue</div>${ul(b.clue)}</div>` : ""}
+        </div>
+      </article>`;
     });
   });
-  const table = !rows ? '<div class="empty">No organism was taught on that date.</div>' : `<div class="btxhead"><h2>Treat the bug</h2>
-      <p>Every organism taught so far, and what it is treated with. Click an organism or a drug name for its full card.</p></div>
-    <div class="btxwrap"><table class="btx"><colgroup><col class="c1"><col class="c2"><col class="c7"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup><thead><tr>
-      <th>Organism</th><th>How to identify</th><th>Virulence</th><th>Clinical</th>
-      <th>First line</th><th>Second line</th><th>What changes the answer</th>
-    </tr></thead><tbody>${rows}</tbody></table></div>`;
-
-  const c = g=> g==="Gram-positive" ? "var(--c-pcn)" : g==="Gram-negative" ? "var(--c-ceph)" : "var(--c-combo)";
-  const cards = list.length ? list.map(b=>`
-    <div class="card" style="--rail:${c(b.group)}">
-      <h3>${b.name}</h3>
-      <div class="csub">${b.full}</div>
-      <div class="badges"><span class="badge">${b.group}</span>${b.grid?'<span class="badge new">on the grid</span>':""}</div>
-      <div class="row"><div class="k">What it is</div><div class="v">${b.what}</div></div>
-      <div class="row"><div class="k">Why it behaves<br>this way</div><div class="v">${b.why}</div></div>
-      <div class="row"><div class="k">Virulence</div><div class="v">${virCell(BUGTX[b.id])}</div></div>
-      <div class="row"><div class="k">Exam clue</div><div class="v">${ul(b.clue)}</div></div>
-      <div class="row"><div class="k">What covers it</div><div class="v">${b.grid?coveredBy(b.id):b.cover}</div></div>
-    </div>`).join("") : '<div class="empty">No organism matches that search.</div>';
-
-  $("#p-bugs").innerHTML = table + `<div class="cards">${cards}</div>`;
+  if(!list.length) html += '<div class="empty">No organism matches that search or lecture.</div>';
+  $("#p-bugs").innerHTML = html;
   drugify($("#p-bugs"));
   if($("#p-bugs").classList.contains("on"))
     $("#count").textContent = `${list.length} of ${BUGS.length} organisms`;
@@ -281,7 +304,7 @@ function lecOK(b){
   return true;
 }
 
-/* ---------- make drug names in the bug table open their own card ---------- */
+/* ---------- make drug names in the bug cards open their own card ---------- */
 const DNAMES = (()=>{
   const out = [];
   DRUGS.forEach(d=>{
@@ -300,7 +323,7 @@ function drugify(root){
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n){
       const p = n.parentElement;
-      if(!p || p.closest(".bx,.gterm,#tip,script,style,h1,.tab,.lbl,.card,.pc,.fpb-h,.fp-title,.fp-sub")) return NodeFilter.FILTER_REJECT;
+      if(!p || p.closest(".bx,.gterm,#tip,script,style,h1,h2,h3,h4,.tab,.lbl,.card,.pc,.fpb-h,.fp-title,.fp-sub,.bc-h,.bjump,.pill,.tg")) return NodeFilter.FILTER_REJECT;
       return DRE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
   });
@@ -322,15 +345,37 @@ function drugify(root){
 
 /* ---------- lists + glossary ---------- */
 function renderLists(){
-  $("#lists").innerHTML = LISTS.map(s=>`
-    <div class="sheet"><h2>${s.h}</h2><p class="lead">${s.lead}</p>
-      <table class="plain"><tbody>${s.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table>
-    </div>`).join("");
+  const toc = `<nav class="ltoc" aria-label="Lists">${LISTS.map((s,i)=>`<a href="#list-${i}">${s.h.replace(/<[^>]+>/g,"")}</a>`).join("")}</nav>`;
+  $("#lists").innerHTML = toc + LISTS.map((s,i)=>`
+    <section class="lsec" id="list-${i}">
+      <div class="lsec-h"><h3>${s.h}</h3><p>${s.lead}</p></div>
+      <div class="lrows">${s.rows.map(r=>`<div class="lrow"><div class="l-name">${r[0]}</div><div class="l-body">${r[1]}</div><div class="l-why">${r[2]}</div></div>`).join("")}</div>
+    </section>`).join("");
 }
 function renderGloss(){
   const keys = Object.keys(GLOSS).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
-  $("#glossbox").innerHTML = keys.map(k=>`<div class="it"><b>${k}</b><span>${GLOSS[k]}</span></div>`).join("");
+  /* group under a first letter; Greek letters and digits file under their own heading */
+  const letter = k => { const c = k.replace(/<[^>]+>/g,"").trim().charAt(0).toUpperCase();
+                        return /[A-Z]/.test(c) ? c : /[0-9]/.test(c) ? "0–9" : "α–γ"; };
+  const groups = new Map();
+  keys.forEach(k=>{ const L = letter(k); if(!groups.has(L)) groups.set(L, []); groups.get(L).push(k); });
+  const rank = x => x==="α–γ" ? 0 : x==="0–9" ? 1 : 2;
+  const order = [...groups.keys()].sort((a,b)=>rank(a)-rank(b) || a.localeCompare(b));
+  $("#az").innerHTML = order.map((L,i)=>`<a href="#gl-${i}">${L}</a>`).join("");
+  $("#glossbox").innerHTML = order.map((L,i)=>`<section class="gl-sec" id="gl-${i}"><h3 class="gl-l">${L}</h3><div class="gl-items">`
+    + groups.get(L).map(k=>`<div class="it"><b>${k}</b><span>${GLOSS[k]}</span></div>`).join("")
+    + `</div></section>`).join("");
 }
+/* the glossary's own find box: filters terms AND definitions, hides empty letters */
+(function(){
+  const box = $("#gq"); if(!box) return;
+  box.addEventListener("input", ()=>{
+    const q = box.value.trim().toLowerCase();
+    $$("#glossbox .it").forEach(it=>{ it.hidden = !!q && !it.textContent.toLowerCase().includes(q); });
+    $$("#glossbox .gl-sec").forEach(s=>{ s.hidden = !s.querySelector(".it:not([hidden])"); });
+    $$("#az a").forEach((a,i)=>{ const s = $("#gl-"+i); a.classList.toggle("off", !s || s.hidden); });
+  });
+})();
 
 /* ---------- auto-link glossary terms ---------- */
 const GKEYS = Object.keys(GLOSS).sort((a,b)=>b.length-a.length);
@@ -340,7 +385,7 @@ function glossify(root){
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n){
       const p = n.parentElement;
-      if(!p || p.closest(".gterm,#glossbox,#tip,script,style,h1,.tab,.lbl,.pc,.fpb-h,.fp-title,.fp-sub")) return NodeFilter.FILTER_REJECT;
+      if(!p || p.closest(".gterm,#glossbox,#tip,script,style,h1,h2,h3,h4,.tab,.lbl,.pc,.fpb-h,.fp-title,.fp-sub,.cs-c,.dc-tag,.bc-h,.tg,.ltoc,.bjump,.pg-cell,.pg-acell,.pg-colh,.pg-vorg")) return NodeFilter.FILTER_REJECT;
       return GRE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
   });
@@ -1514,13 +1559,13 @@ function crosshair(bugId, cell){
   if(cell) cell.classList.add("xhair");
 }
 function target(e){
-  return e.target.closest("td.cell") || e.target.closest(".clschip") || e.target.closest("td.agent")
+  return e.target.closest("td.cell") || e.target.closest(".cs-c") || e.target.closest(".clschip") || e.target.closest("td.agent")
       || e.target.closest("th.bugh")
       || e.target.closest("tr.grp td[data-class]") || e.target.closest("td.distc") || e.target.closest(".gterm")
       || e.target.closest(".bx") || e.target.closest(".bn");
 }
 function contentFor(el){
-  if(el.matches("td.cell"))  return tipForCell(DRUG[el.dataset.drug], BUG[el.dataset.bug]);
+  if(el.matches("td.cell, .cs-c"))  return tipForCell(DRUG[el.dataset.drug], BUG[el.dataset.bug]);
   if(el.matches("td.agent")) return tipForDrug(DRUG[el.dataset.drug]);
   if(el.matches("th.bugh"))  return tipForBug(BUG[el.dataset.bug]);
   if(el.matches(".clschip"))      return tipForClass(el.dataset.class);
@@ -1585,13 +1630,13 @@ function buildLecMenu(){
 }
 
 /* ---------- make the grid box fill the viewport exactly ---------- */
+/* 12/08 redesign: the key now sits ABOVE the grid (you read the symbols before the
+   table, not after it), so the box simply runs to the bottom of the window. */
 function fitGrid(){
   const gw = $(".gridwrap"); if(!gw) return;
-  const lg = $("#p-grid .legend");
   gw.style.maxHeight = "none";
   const top = gw.getBoundingClientRect().top + scrollY;
-  const legend = lg ? lg.offsetHeight + 10 : 0;
-  gw.style.maxHeight = Math.max(260, innerHeight - top - legend - 14) + "px";
+  gw.style.maxHeight = Math.max(260, innerHeight - top - 18) + "px";
 }
 addEventListener("resize", fitGrid);
 
@@ -1643,14 +1688,15 @@ $$(".tab").forEach(t=>t.addEventListener("click", ()=>{
                    else if(t.dataset.p==="practice") renderPractice(); else renderGrid(); }, 0);
   $$(".panel").forEach(p=>p.classList.toggle("on", p.id === "p-"+t.dataset.p));
   unpin();
+  window.scrollTo(0, 0);   /* a new tab starts at its top, not wherever the last one was scrolled */
 }));
 $("#q").addEventListener("input", e=>{ state.q = e.target.value.trim(); renderAll(); });
 $("#grp").addEventListener("change", e=>{ state.grp = e.target.value; renderGrid(); glossify($("#p-grid")); });
-/* Cover answers hides the bug table's treatment columns too; click a cell to reveal it (12/05) */
+/* Cover answers hides each organism's first and second line too; click one to reveal it (12/05) */
 document.addEventListener("click", e=>{
   if(!state.cover) return;
-  const t = e.target.closest("table.btx td.fst, table.btx td.alt");
-  if(t) t.classList.toggle("shown");
+  const t = e.target.closest(".bcard .bc-ans");
+  if(t && !t.classList.contains("shown")) t.classList.add("shown");
 });
 $("#lec").addEventListener("change", e=>{
   state.lec = e.target.value;
@@ -1669,7 +1715,8 @@ $("#cover").addEventListener("click", ()=>{
   state.cover = !state.cover;
   document.body.classList.toggle("cover", state.cover);
   $("#cover").classList.toggle("on", state.cover);
-  $$("td.cell.shown").forEach(c=>c.classList.remove("shown"));
+  $("#cover").setAttribute("aria-pressed", state.cover ? "true" : "false");
+  $$("td.cell.shown, .bc-ans.shown").forEach(c=>c.classList.remove("shown"));
   $$("#fstage .shown").forEach(c=>c.classList.remove("shown")); if($("#fstage")){ fUnpin(); fDefault(); }
 });
 $("#reset").addEventListener("click", ()=>{
