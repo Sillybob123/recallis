@@ -218,7 +218,7 @@ function renderDrugs(){
         ${dcRow("Why it exists", d.why)}
         ${dcRow("Remember it by", hookBlocks(d) + (d.nameHook && d.nameHook!=="—" ? `<div class="dc-name-hook"><b>The name:</b> ${d.nameHook}</div>` : ""), "dc-hooks")}
         ${d.story ? dcRow("Gram-positive pattern", d.story.gp) + dcRow("Gram-negative pattern", d.story.gn) + dcRow("Anaerobes &amp; atypicals", d.story.ot) : ""}
-        ${dcRow("Treats", `<ul class="dc-ul">${d.treats.map(x=>`<li>${x}</li>`).join("")}</ul>`)}
+        ${dcRow("Used for", usesBlock(d) + (usesExtra(d).length ? `<ul class="dc-ul">${usesExtra(d).map(x=>`<li>${x}</li>`).join("")}</ul>` : ""))}
         ${dcRow("Misses", d.holes.map(h=>`<span class="pill n">${h}</span>`).join(""))}
         ${dcRow("In the body", d.pk)}
         ${dcRow("Beaten by", d.res)}
@@ -318,6 +318,149 @@ const DNAMES = (()=>{
 })();
 const DRE = new RegExp("\\b(" + DNAMES.map(x=>x[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")\\b", "i");
 const DMAP = Object.fromEntries(DNAMES.map(([n,id])=>[n.toLowerCase(), id]));
+/* ============================================================================
+   WHAT A DRUG IS USED FOR - 12/08 8:42am
+   "in the notes for the durgs cna you include the diseases/bacteria/conditions
+    that that drug is used for if we learned it in class... for exmaple like
+    penicillin should have like .... first line for strep"
+
+   The grid answers "does this drug reach that organism?". That is in-vitro
+   spectrum. What he is examined on is the clinical call - penicillin is FIRST
+   LINE for strep - and the file never said it.
+
+   This is DERIVED, never typed. BUGTX already carries, per organism, the first
+   line and the alternative exactly as the lectures gave them; reading it the
+   other way round yields each drug's indications for free. That is the 12/05
+   two-views rule holding on a third view: there is still one copy of the fact,
+   so the grid, the Treat-the-bug table and this list cannot drift apart.
+   ========================================================================= */
+const USES = (()=>{
+  /* A treatment line names an agent either directly ("Penicillin G") or by its
+     class ("A cephalosporin, or vancomycin"). Both count - a class named as
+     first line is a statement about every member he was taught. */
+  const byClass = {};
+  DRUGS.forEach(d=>{ if(d.grp) (byClass[d.grp.toLowerCase()] ||= []).push(d.id); });
+  const classNames = Object.keys(byClass).sort((a,b)=>b.length-a.length);
+  const CRE = classNames.length
+    ? new RegExp("\\b(" + classNames.map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")s?\\b", "gi")
+    : null;
+
+  /* "never a cephalosporin" is not an indication. The 12/04 hook lesson in one line:
+     a denial mentioning a drug must not be read as a use of it. */
+  const NEG = /\b(not|never|no|avoid|except|rather than|instead of|useless|fails?)\b[^.;]{0,24}$/i;
+
+  const GBUG = new Set(GBUGS.map(b=>b.id));
+  const out = {};                                   // drugId -> [{bug, rank, viaClass}]
+  const add = (id, bug, rank, viaClass) => {
+    const l = (out[id] ||= []);
+    const seen = l.find(x=>x.bug===bug);
+    if(seen){ if(seen.rank==="alt" && rank==="first"){ seen.rank="first"; seen.viaClass=viaClass; } return; }
+    l.push({bug, rank, viaClass});
+  };
+
+  Object.keys(BUGTX).forEach(bugId=>{
+    if(!BUG[bugId]) return;
+    [["first","first"],["alt","alt"]].forEach(([field, rank])=>{
+      const raw = BUGTX[bugId][field];
+      if(!raw) return;
+      const txt = String(raw).replace(/<[^>]+>/g," ").replace(/\s+/g," ");
+      let m;
+      const dre = new RegExp(DRE.source, "gi");
+      while((m = dre.exec(txt))){
+        if(NEG.test(txt.slice(0, m.index))) continue;
+        const id = DMAP[m[1].toLowerCase()];
+        if(id) add(id, bugId, rank, false);
+      }
+      if(CRE){
+        CRE.lastIndex = 0;
+        while((m = CRE.exec(txt))){
+          if(NEG.test(txt.slice(0, m.index))) continue;
+          (byClass[m[1].toLowerCase()] || []).forEach(id=>{
+            /* "A cephalosporin" means the cephalosporins that work, not all of them.
+               checkUses() caught two where the class line over-claimed: ciprofloxacin
+               for atypicals (that line means a RESPIRATORY fluoroquinolone) and
+               cefiderocol for strep (it is a Gram-negative agent). The grid is right
+               in both, so a class-named member whose own cell says it does not cover
+               that organism is not an indication for it. A drug named DIRECTLY still
+               reaches the gate, because that disagreement is a data error I need to see. */
+            const d = DRUG[id];
+            if(d && GBUG.has(bugId) && cv(d.cov[bugId]).v === 0) return;
+            add(id, bugId, rank, true);
+          });
+        }
+      }
+    });
+  });
+  return out;
+})();
+
+/* THE GATE. An indication and a grid cell are two statements about the same
+   fact, so they must agree: if the lectures named this drug as treatment for an
+   organism that is also a grid column, that column cannot read "does not cover".
+   When it does, one of the two is wrong and I need to look - which is the whole
+   point of deriving this rather than typing it twice (12/05). */
+function checkUses(){
+  const bad = [];
+  const grid = new Set(GBUGS.map(b=>b.id));
+  Object.keys(USES).forEach(did=>{
+    const d = DRUG[did]; if(!d) return;
+    USES[did].forEach(u=>{
+      if(!grid.has(u.bug)) return;                 /* not a column: nothing to contradict */
+      const c = cv(d.cov[u.bug]);
+      if(c.v === 0)
+        bad.push(`${d.name} is named as ${u.rank==="first"?"first line":"an alternative"} for `
+               + `${(BUG[u.bug]||{}).col} in the treatment table, but its grid cell says it does not cover it`
+               + (u.viaClass ? " (named by class)" : ""));
+    });
+  });
+  return bad;
+}
+
+/* the organism's own lead disease, so the line names a condition and not just a bug */
+function useDisease(bugId){
+  const dz = (BUGTX[bugId]||{}).dz;
+  if(!Array.isArray(dz) || !dz.length) return "";
+  /* Entities FIRST, then tags: decoding afterwards left "&mdash;" sitting in the text,
+     and the split on a dash never matched because the dash was still an entity. */
+  const ta = document.createElement("textarea");
+  ta.innerHTML = String(dz[0]).replace(/<[^>]+>/g, "");
+  let txt = ta.value.replace(/\s+/g, " ").trim().replace(/\s*[\u2013\u2014]\s*/g, " \u2014 ");
+  /* A lead that is a mnemonic rather than a disease ("MOPS") says nothing on its own. */
+  const parts = txt.split(" \u2014 ");
+  if(parts.length > 1 && parts[0].length <= 6 && parts[0] === parts[0].toUpperCase())
+    txt = parts.slice(1).join(" \u2014 ");
+  if(txt.length > 74) txt = txt.slice(0, 73).replace(/[\s,;]+\S*$/, "") + "\u2026";
+  return txt.length > 2 ? txt : "";
+}
+
+/* 12/06 say-it-once: a bullet repeating what a "Used for" line already says is noise. */
+function usesExtra(d){
+  const named = (USES[d.id]||[]).map(u=>{
+    const b = BUG[u.bug] || {};
+    return ((b.col||"") + " " + (b.name||"") + " " + useDisease(u.bug)).toLowerCase();
+  }).join(" | ");
+  const plain = x => String(x).replace(/<[^>]+>/g, "").toLowerCase();
+  return (d.treats||[]).filter(x=>{
+    const key = plain(x).split(/[(\u2014-]/)[0].trim();
+    return !(key.length > 3 && named.includes(key));
+  });
+}
+
+function usesBlock(d){
+  const list = (USES[d.id]||[]).slice().sort((a,b)=>
+    (a.rank===b.rank ? 0 : a.rank==="first" ? -1 : 1) || 0);
+  if(!list.length) return "";
+  const line = u => {
+    const b = BUG[u.bug]; if(!b) return "";
+    const dz = useDisease(u.bug);
+    return `<li class="uu uu-${u.rank}"><span class="uu-r">${u.rank==="first"?"First line":"Alternative"}</span>`
+         + `<span class="uu-b">for <b class="bn" data-bug="${b.id}">${b.col}</b>`
+         + (dz?` <span class="uu-d">&mdash; ${dz}</span>`:"")
+         + `</span></li>`;
+  };
+  return `<ul class="uses">${list.map(line).join("")}</ul>`;
+}
+
 function drugify(root){
   if(!root) return;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -1475,7 +1618,7 @@ function tipForDrug(d){
          ${(d.res&&d.res!=="—")?sec("What beats it", `<p>${d.res}</p>`, "sp-no"):""}
        </div>
        <div>
-         ${sec("Treats", `<ul class="ct">${d.treats.map(t=>`<li class="y">${t}</li>`).join("")}</ul>`, "sp-use")}
+         ${sec("Used for", usesBlock(d) + (usesExtra(d).length?`<ul class="ct">${usesExtra(d).map(t=>`<li class="y">${t}</li>`).join("")}</ul>`:""), "sp-use")}
          ${sec("Misses", `<ul class="ct">${d.holes.map(t=>`<li class="n">${t}</li>`).join("")}</ul>`, "sp-no")}
          ${d.adv&&d.adv!=="—"?sec("Adverse events", `<p>${d.adv}</p>`, "sp-no"):""}
        </div>

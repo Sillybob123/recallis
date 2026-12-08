@@ -922,3 +922,18 @@ table.pg-vtable td.pg-acell .pg-st{display:inline;margin-left:5px;font-size:11px
   .pg-meta{margin-left:0;justify-content:flex-start}
   .pg-q{font-size:19px}
 }
+
+/* ─────────── what a drug is used for (12/08 8:42am) ───────────
+   The rank is the part being examined - "first line for strep" and "an
+   alternative for strep" are different answers - so it leads each line as a
+   badge rather than sitting inside the sentence. */
+.uses{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.uses .uu{display:flex;align-items:baseline;gap:9px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.uu-r{flex:0 0 auto;min-width:74px;font:600 10.5px/1.7 var(--font);letter-spacing:.01em;
+  text-align:center;border-radius:999px;padding:0 9px}
+.uu-first .uu-r{background:var(--green-soft);color:var(--green-ink)}
+.uu-alt .uu-r{background:var(--fill);color:var(--mut)}
+.uu-b{min-width:0}
+.uu-b b{color:var(--ink);font-weight:600}
+.uu-d{color:var(--mut)}
+.uu-c{font-size:11.5px;color:var(--faint);white-space:nowrap}
