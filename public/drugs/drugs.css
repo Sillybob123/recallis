@@ -102,42 +102,103 @@ td.cell.gs-ot{border-left:3px solid var(--ot)}
 thead tr:first-child th.gend,thead tr:last-child th.gend,td.keyn.gend{border-left:3px solid var(--ot)}
 thead tr:first-child th.g-gp,thead tr:first-child th.g-gn,thead tr:first-child th.g-ot{font-weight:700;letter-spacing:.14em}
 tr.grp td{border-left:0}
-th.agent,td.agent{position:sticky;left:0;background:#fff;z-index:20;text-align:left;min-width:212px;max-width:212px;border-right:1px solid var(--line2)}
+th.agent,td.agent{position:sticky;left:0;background:#fff;z-index:20;text-align:left;min-width:268px;max-width:268px;border-right:1px solid var(--line)}
 thead th.agent{z-index:40;border-bottom:1px solid var(--line)}
-td.agent{padding:5px 12px 5px 13px;cursor:pointer;box-shadow:inset 4px 0 0 var(--rail,transparent)}
-td.agent b{display:block;font-size:12.8px;font-weight:620;letter-spacing:-.014em;line-height:1.2}
-td.agent small{display:block;color:var(--mut);font-size:10.5px;line-height:1.25;margin-top:1px;font-weight:400}
+td.agent{padding:7px 12px 7px 14px;cursor:pointer;box-shadow:inset 4px 0 0 var(--rail,transparent)}
+td.agent b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:13.2px;font-weight:650;letter-spacing:-.014em;line-height:1.25}
+
+/* 12/08: THE ROWS HAD NINE DIFFERENT HEIGHTS (34-91px, measured on the live page). A matrix is
+   only scannable when the rows share a rhythm - otherwise the eye loses which row it is on
+   somewhere around the fifth column. The two things that varied were the subtitle and the key
+   note, both free prose, so both are clamped to two lines here. Nothing is lost: the whole row
+   is clickable and the drug card carries the full text. */
+/* ONE meta line, not two. The first attempt put the class chip on its own line and made the
+   rows TALLER than before - the opposite of the point. Chip and subtitle share a single line
+   that cannot wrap; the full subtitle is in the hover card and the drug card. */
+.ameta{display:flex;align-items:center;gap:6px;margin-top:3px;min-width:0;white-space:nowrap}
+td.agent small{color:var(--mut);font-size:10.5px;line-height:1.35;font-weight:400;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 0}
+/* The class name must read in full - a chip saying "Anti-pseudomonal penicil..." tells you
+   less than no chip. It takes the width it needs and the subtitle, which is the softer of the
+   two and repeated in the hover card, gives way. */
+.clschip{display:inline-block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;margin:0;padding:1.5px 7px;border-radius:999px;cursor:pointer;
+  font:650 9.8px/1.55 inherit;letter-spacing:0;
+  color:color-mix(in srgb, var(--rail,#555) 78%, #121c26);
+  background:color-mix(in srgb, var(--rail,#ccc) 13%, #fff);
+  border:1px solid color-mix(in srgb, var(--rail,#ccc) 30%, #fff);transition:background .12s,border-color .12s}
+.clschip:hover{background:color-mix(in srgb, var(--rail,#ccc) 26%, #fff);
+  border-color:color-mix(in srgb, var(--rail,#ccc) 55%, #fff)}
 tbody tr{transition:background .1s}
-tbody tr.drow:hover td{background:#fafbfd}
+/* Every drug row is the same height, whether or not one of its cells carries a condition
+   caption. Reserving the caption's two lines on all cells is what makes that true - otherwise
+   a single "Gram-positives only" three lines deep sets the height of the whole row and the
+   rhythm breaks exactly where the eye needs it most. */
+tbody tr.drow>td{height:66px}
+td.cell{vertical-align:middle}
+/* A table row grows to its tallest content whatever height you ask for, so the cap has to be
+   inside the cell: this box is a fixed height and clips, which is what actually holds the
+   rhythm. Anything that would have overflowed is in the hover card and the drug card. */
+.cw{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;overflow:hidden}
+/* Flex children shrink below their content by default, which was squeezing the caption and
+   clipping text that had room to show. These two keep their natural height. */
+.cw>.pmark,.cw>.part,.cw>.yes,.cw>.no{flex:0 0 auto}
+/* Same cap for the two other cells that set their own height: a two-line combination name
+   ("Ampicillin-sulbactam, amoxicillin-clavulanate") and a drug with three route tags, which
+   stacked into a 73px column. */
+.aw{height:52px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.aw>b,.aw>.ameta{flex:0 0 auto}
+.dw{align-items:center;text-align:center;flex-flow:row wrap;gap:3px;align-content:center}
+.dw .dsp{flex:0 0 100%}
+/* a quiet stripe so a long row still reads as one row */
+tbody tr.drow:nth-of-type(even)>td.agent,
+tbody tr.drow:nth-of-type(even)>td.keyn,
+tbody tr.drow:nth-of-type(even)>td.distc{background:#fbfcfe}
+tbody tr.drow:hover td{background:#f4f8ff}
+tbody tr.drow:hover td.cell.c-y{background:#dcefe4}
+tbody tr.drow:hover td.cell.c-p{background:#fbf0dd}
 tbody tr.drow:hover td.agent{background:var(--sel)}
+tbody tr.drow:hover td.agent{box-shadow:inset 4px 0 0 var(--rail,transparent),inset 0 0 0 1px rgba(192,136,58,.25)}
 tr.grp td{background:color-mix(in srgb, var(--rail,#ccc) 9%, #fff);
   border-top:1px solid color-mix(in srgb, var(--rail,#ccc) 26%, #fff);
   border-bottom:1px solid color-mix(in srgb, var(--rail,#ccc) 26%, #fff);
   box-shadow:inset 5px 0 0 var(--rail,#ccc);color:color-mix(in srgb, var(--rail,#555) 72%, #1b2733);
   text-align:left;padding:5px 13px;font:800 10.5px/1 inherit;letter-spacing:.13em;text-transform:uppercase;position:sticky;left:0}
 tr.grp .dot{display:none}
-td.cell{cursor:pointer;width:74px;min-width:74px;padding:4px 3px;border-bottom:1px solid var(--line2);border-right:1px solid #fff;transition:box-shadow .1s}
-td.cell.c-y{background:#e4f3ea}
-td.cell.c-p{background:#fdf7ec}
-td.cell.c-n{background:#fff}
+.grpn{float:right;font:600 9.5px/1 inherit;letter-spacing:.06em;opacity:.55;padding-top:1px}
+/* 12/08: "covers" and "does not cover" were a pale green against white with similar-weight
+   glyphs, so a column did not read at a glance. The green now carries real tint and a heavier
+   tick; the negative recedes to a faint dash on near-white. Shape still differs from colour,
+   which is the 12/03 rule. */
+td.cell{cursor:pointer;width:72px;min-width:72px;padding:4px 3px;border-bottom:1px solid var(--line2);border-right:1px solid #fff;transition:box-shadow .1s}
+td.cell.c-y{background:#d9ecdf}
+td.cell.c-p{background:#fcf2e0}
+td.cell.c-n{background:#fafbfc}
 td.cell.c-y.c-q{background:#f0f8f3}
 td.cell.c-p.c-q{background:#fefbf4}
 td.cell.c-n.c-q{background:#fcfdfe}
 .qm{font-size:9px;font-weight:700;color:var(--qq);vertical-align:super;margin-left:1px;letter-spacing:-.04em}
 td.cell:hover{box-shadow:inset 0 0 0 999px rgba(224,168,60,.10)}
 td.agent,td.keyn{border-bottom:1px solid var(--line2)}
-.yes{color:var(--yes);font-size:15px;font-weight:700;line-height:1}
-.no{color:var(--no);font-size:13.5px;line-height:1}
+.yes{color:#0b7a46;font-size:16px;font-weight:800;line-height:1}
+.no{color:#c3ccd6;font-size:13px;line-height:1}
 /* 12/04: the boxed amber chips inside the cells read as clutter. The cell is already
    tinted amber, so the label just sits on it — no second box, no border. */
 /* CONDITIONAL CELL. The mark keeps the same shape language as the rest of the grid so a column
    still scans top-to-bottom — it is just amber instead of green, with the condition as one tidy
    caption underneath. (12/04, third pass: the stacked "~" and the wrapped amber text were ugly.) */
 .pmark{display:block;color:#c0883a;font-size:14px;font-weight:800;line-height:1}
-.part{display:block;color:#5d6b79;font:600 8.8px/1.25 inherit;letter-spacing:.004em;
-  white-space:normal;text-wrap:balance;max-width:70px;margin:2px auto 0}
+/* Three lines, not two: "Gram-positives only" breaks at the hyphen and needs all three in a
+   66px cell. It still fits inside .cw, so the row height does not move. */
+.part{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  color:#5d6b79;font:600 8.2px/1.2 inherit;letter-spacing:0;
+  white-space:normal;overflow-wrap:break-word;max-width:66px;margin:2px auto 0}
 .qq{color:var(--qq);font-weight:700;font-size:14px}
-td.keyn{text-align:left;font-size:11.5px;line-height:1.3;color:var(--mut);min-width:230px;max-width:290px;padding:5px 13px}
+td.keyn{text-align:left;font-size:11.5px;line-height:1.35;color:var(--ink2);min-width:228px;max-width:248px;padding:6px 14px}
+td.keyn{display:table-cell}
+td.keyn>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 td.keyn b{color:var(--ink2)}
 tr.dim{opacity:.3}
 td.cell.colhi{box-shadow:inset 0 0 0 999px rgba(224,168,60,.09)}
