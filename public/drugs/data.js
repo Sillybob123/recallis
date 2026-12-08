@@ -236,7 +236,7 @@ const BUGS = [
   full:"<i>Rickettsia rickettsii</i> &mdash; Rocky Mountain spotted fever",
   what:"An obligate intracellular, tick-borne organism that lives <b>free in the cytoplasm</b> and infects the <b>endothelium</b>, which is what produces the rash.",
   why:"Intracellular, so the drug has to enter a host cell &mdash; <b>doxycycline</b> does, and it is the answer at every age, because untreated spotted fever kills 8 to 10% and the dental concern does not outweigh that.",
-  clue:["Rash on the <b>palms and soles</b> in <b>82%</b>, appearing on <b>day 3 to 5</b> &mdash; the only rickettsial disease that reaches them",
+  clue:["Rash on the <b>palms and soles</b> in <b>82%</b>, appearing on <b>day 3 to 5</b> &mdash; a spotted-fever-group feature, shared with <i>Rickettsia conorii</i> (79%) and absent from typhus and the ehrlichioses",
    "Treat <b>before</b> the serology returns: antibodies take 7 to 14 days to appear"],
   cover:"doxycycline."},
  {id:"rprow", col:"Rickettsia prowazekii", group:"Other", name:"Rickettsia prowazekii",

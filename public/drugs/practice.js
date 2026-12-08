@@ -129,11 +129,11 @@ const QBANK = [
  {id:"rick-child", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
   q:"The patient is <b>6 years old</b>. Does that change the drug?",
   a:"<b>No \u2014 doxycycline, at every age.</b> The risk of untreated rickettsial disease far outweighs the dental staining concern.",
-  more:"Doxycycline is the answer for <i>every</i> organism in this lecture: all three <i>Rickettsia</i> species, <i>Orientia tsutsugamushi</i>, <i>Ehrlichia chaffeensis</i> and <i>Anaplasma phagocytophilum</i>. For <b>epidemic typhus</b> only, <b>ciprofloxacin</b> (adults) and chloramphenicol are listed alternatives.",
+  more:"Doxycycline is the answer for <i>every</i> organism in this lecture: all three <i>Rickettsia</i> species, <i>Orientia tsutsugamushi</i>, <i>Ehrlichia chaffeensis</i> and <i>Anaplasma phagocytophilum</i>. For <b>typhus</b> \u2014 murine and epidemic alike, which share one diagnosis-and-treatment slide \u2014 <b>ciprofloxacin</b> (adults only) and <b>chloramphenicol</b> (adults and children) are the listed alternatives.",
   src:"L55 Rickettsial Diseases, slides 19 and 28"},
 
  {id:"rick-mg", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
-  q:"Two tick-borne illnesses, no rash, low platelets and raised transaminases in both. One is in <b>monocytes</b>, one in <b>granulocytes</b>. Name each.",
+  q:"Two tick-borne illnesses, <b>no rash on the palms and soles</b>, low platelets and raised transaminases in both. One lives in <b>monocytes</b>, one in <b>granulocytes</b>. Name each.",
   a:"Monocytes &rarr; <b><i>Ehrlichia chaffeensis</i></b> (human monocytic ehrlichiosis). Granulocytes &rarr; <b><i>Anaplasma phagocytophilum</i></b> (human granulocytic anaplasmosis).",
   more:"<b>M</b> for <b>m</b>onocytes, <b>G</b> for <b>g</b>ranulocytes. Both sit in a vacuole called a <b>morula</b>, unlike <i>Rickettsia</i>, which lies free in the cytoplasm. The smear is <b>2%</b> sensitive for ehrlichiosis and <b>25 to 75%</b> for anaplasmosis, so PCR is the test for both. <i>Anaplasma</i> rides the <b><i>Ixodes</i></b> tick \u2014 the Lyme tick \u2014 so co-infection happens, and doxycycline covers both.",
   src:"L55 Rickettsial Diseases, slides 40, 52 and 57; smear sensitivity on slides 45\u201347"},
@@ -152,7 +152,7 @@ const QBANK = [
 
  {id:"tb-positive", topic:"Tuberculosis", tag:"12/08 \u00b7 L56",
   q:"A nurse has a <b>positive IGRA</b>, no symptoms and a normal chest film. Is she infected? Is she contagious?",
-  a:"<b>Infected, yes \u2014 but latent, so not contagious.</b> A positive immune test means the organism is in her; it cannot tell latent from active.",
+  a:"<b>Infected, yes \u2014 but latent, so not contagious.</b> The IGRA says she is infected; it is the <b>normal film and the absent symptoms</b> that make it latent, not the test \u2014 a positive IGRA cannot tell latent from active on its own.",
   more:"Only <b>smear and culture</b> separate them, and in latent disease both are negative. Latent disease carries a <b>10% lifetime</b> risk of reactivation \u2014 but <b>5 to 10% per year</b> in a patient with HIV. Preferred treatment for latent infection is <b>4 months of daily rifampin</b>.",
   src:"L56 Mycobacterium tuberculosis, slides 24, 32 and 46"},
 
@@ -172,7 +172,7 @@ const QBANK = [
   q:"A patient with latent infection is about to start a <b>TNF inhibitor</b> for rheumatoid arthritis. Why is that dangerous?",
   a:"<b>TNF-alpha holds the granuloma together.</b> Remove it and the granuloma breaks down, releasing organisms that were walled off \u2014 reactivation.",
   more:"<b>IFN-gamma</b> does the same job, which is why HIV carries the same risk. The granuloma's low oxygen is what induced <b>latency</b> in the first place; reactivation favours the <b>upper lobes</b>, where oxygen tension is highest. This is why latent infection is screened for and treated before such a drug is started.",
-  src:"L56 Mycobacterium tuberculosis, slides 9 and 20"},
+  src:"L56 Mycobacterium tuberculosis, slides 9 and 20; screening before a TNF inhibitor is slide 27"},
 
 ];
 
