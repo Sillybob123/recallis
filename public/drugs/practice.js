@@ -112,7 +112,68 @@ const QBANK = [
   q:"Why is <b>ceftriaxone</b> avoided for serious <i>Enterobacter</i> or <i>Serratia</i> infection \u2014 and what do you use instead?",
   a:"They carry an <b>inducible cephalosporinase</b>: the cephalosporin itself de-represses the enzyme that destroys it, so the laboratory can report <b>susceptible on day one and the patient fails on day four</b>. Use a <b>carbapenem</b> or <b>cefepime</b>.",
   more:"His slide says it in capitals: <b>AVOID using ceftriaxone for serious infections</b>. A simple cystitis can still have it \u2014 the stakes and the drug levels are different.",
-  src:"L54 Gram-negative Pathogens II, slides 13 and 14"}
+  src:"L54 Gram-negative Pathogens II, slides 13 and 14"},
+
+ {id:"rick-rash", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
+  q:"Fever, headache and myalgia after a tick bite, and now a rash that includes the <b>palms and soles</b>. Which organism, and what do you give?",
+  a:"<b><i>Rickettsia rickettsii</i></b> \u2014 Rocky Mountain spotted fever. Give <b>doxycycline</b>.",
+  more:"The palms and soles are the discriminator: <b>82%</b> in spotted fever, <b>0%</b> in both ehrlichiosis and anaplasmosis, and the typhus group does not reach them either. The rash appears on <b>day 3 to 5</b>, so its absence early does not rule the disease out.",
+  src:"L55 Rickettsial Diseases, slides 13, 28 and 45"},
+
+ {id:"rick-timing", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
+  q:"Same patient, day 2 of illness. Serology is negative. Do you wait for a confirmed diagnosis before treating?",
+  a:"<b>No.</b> Treat on suspicion. Antibodies take <b>7 to 14 days</b> to appear, so an early negative serology means nothing.",
+  more:"Untreated Rocky Mountain spotted fever kills <b>8 to 10%</b>. For an acute diagnosis use <b>PCR</b> or a skin biopsy \u2014 PCR finds the organism's DNA, which means active infection; serology finds antibody, which only means exposure at some point.",
+  src:"L55 Rickettsial Diseases, slides 17 and 18"},
+
+ {id:"rick-child", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
+  q:"The patient is <b>6 years old</b>. Does that change the drug?",
+  a:"<b>No \u2014 doxycycline, at every age.</b> The risk of untreated rickettsial disease far outweighs the dental staining concern.",
+  more:"Doxycycline is the answer for <i>every</i> organism in this lecture: all three <i>Rickettsia</i> species, <i>Orientia tsutsugamushi</i>, <i>Ehrlichia chaffeensis</i> and <i>Anaplasma phagocytophilum</i>. For <b>epidemic typhus</b> only, <b>ciprofloxacin</b> (adults) and chloramphenicol are listed alternatives.",
+  src:"L55 Rickettsial Diseases, slides 19 and 28"},
+
+ {id:"rick-mg", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
+  q:"Two tick-borne illnesses, no rash, low platelets and raised transaminases in both. One is in <b>monocytes</b>, one in <b>granulocytes</b>. Name each.",
+  a:"Monocytes &rarr; <b><i>Ehrlichia chaffeensis</i></b> (human monocytic ehrlichiosis). Granulocytes &rarr; <b><i>Anaplasma phagocytophilum</i></b> (human granulocytic anaplasmosis).",
+  more:"<b>M</b> for <b>m</b>onocytes, <b>G</b> for <b>g</b>ranulocytes. Both sit in a vacuole called a <b>morula</b>, unlike <i>Rickettsia</i>, which lies free in the cytoplasm. The smear is <b>2%</b> sensitive for ehrlichiosis and <b>25 to 75%</b> for anaplasmosis, so PCR is the test for both. <i>Anaplasma</i> rides the <b><i>Ixodes</i></b> tick \u2014 the Lyme tick \u2014 so co-infection happens, and doxycycline covers both.",
+  src:"L55 Rickettsial Diseases, slides 40, 52 and 57; smear sensitivity on slides 45\u201347"},
+
+ {id:"rick-eschar", topic:"Rickettsial disease", tag:"12/08 \u00b7 L55",
+  q:"A traveller returns from <b>Southeast Asia</b> with fever and a <b>black scab</b> at a bite site. Which organism?",
+  a:"<b><i>Orientia tsutsugamushi</i></b> \u2014 scrub typhus. The scab is an <b>eschar</b>, present in about <b>half</b> of cases.",
+  more:"Spread by the <b>larval mite</b> (chigger), Asia-Pacific only, and the <b>commonest rickettsial disease in the world</b>. The palms and soles are spared. Doxycycline.",
+  src:"L55 Rickettsial Diseases, slides 30, 53 and 59"},
+
+ {id:"tb-aerosol", topic:"Tuberculosis", tag:"12/08 \u00b7 L56",
+  q:"Why is standing across the room from a coughing tuberculosis patient <b>not</b> protective, when it helps for influenza?",
+  a:"Tuberculosis spreads by <b>aerosol</b>, not droplet. Aerosols are small enough to <b>stay suspended</b> and travel on air currents, so distance alone does not protect \u2014 the room's air does.",
+  more:"Hence a <b>negative-pressure room</b> and an <b>N95</b>, not a surgical mask. Isolate for active <b>P</b>ulmonary TB, <b>L</b>aryngeal TB, an <b>O</b>pen lesion that can aerosolize, and an unclear <b>D</b>iagnosis in a patient with HIV and an infiltrate.",
+  src:"L56 Mycobacterium tuberculosis, slides 42 and 43"},
+
+ {id:"tb-positive", topic:"Tuberculosis", tag:"12/08 \u00b7 L56",
+  q:"A nurse has a <b>positive IGRA</b>, no symptoms and a normal chest film. Is she infected? Is she contagious?",
+  a:"<b>Infected, yes \u2014 but latent, so not contagious.</b> A positive immune test means the organism is in her; it cannot tell latent from active.",
+  more:"Only <b>smear and culture</b> separate them, and in latent disease both are negative. Latent disease carries a <b>10% lifetime</b> risk of reactivation \u2014 but <b>5 to 10% per year</b> in a patient with HIV. Preferred treatment for latent infection is <b>4 months of daily rifampin</b>.",
+  src:"L56 Mycobacterium tuberculosis, slides 24, 32 and 46"},
+
+ {id:"tb-igra", topic:"Tuberculosis", tag:"12/08 \u00b7 L56",
+  q:"A patient vaccinated with <b>BCG</b> abroad has a positive skin test. Which test tells vaccination from infection, and how?",
+  a:"The <b>IGRA</b>. It uses <b>ESAT-6</b> and <b>CFP-10</b>, two antigens that are <b>absent from the BCG strain</b>, so a BCG-vaccinated person does not react.",
+  more:"The skin test uses a crude protein mixture that BCG shares, which is why it cross-reacts. IGRA specificity is <b>over 95%</b>; sensitivity is about the same as the skin test at <b>70 to 80%</b>, so it is more specific, not more sensitive. BCG is live attenuated <i>M. bovis</i>, and it prevents <b>disseminated tuberculosis and tuberculous meningitis in children</b> \u2014 not infection.",
+  src:"L56 Mycobacterium tuberculosis, slides 30, 31 and 44"},
+
+ {id:"tb-ripe", topic:"Tuberculosis", tag:"12/08 \u00b7 L56",
+  q:"Name the four first-line drugs and, for each, the side effect that bears the same letter.",
+  a:"<b>R</b>ifampin &rarr; <b>r</b>ed-orange secretions. <b>I</b>soniazid &rarr; nerve <b>i</b>njury. <b>P</b>yrazinamide &rarr; <b>p</b>ainful joints. <b>E</b>thambutol &rarr; <b>e</b>yes.",
+  more:"<b>2 months of all four, then 4 months of rifampin and isoniazid.</b> Give <b>vitamin B6</b> with isoniazid to prevent the neuropathy; check the eyes <b>before</b> starting ethambutol, since patients cannot judge their own colour vision. Rifampin also <b>induces CYP3A4</b>, so contraceptives, statins and antiretrovirals fail. Second-line drugs were explicitly not examinable.",
+  src:"L56 Mycobacterium tuberculosis, slides 39, 40 and 48"},
+
+ {id:"tb-tnf", topic:"Tuberculosis", tag:"12/08 \u00b7 L56",
+  q:"A patient with latent infection is about to start a <b>TNF inhibitor</b> for rheumatoid arthritis. Why is that dangerous?",
+  a:"<b>TNF-alpha holds the granuloma together.</b> Remove it and the granuloma breaks down, releasing organisms that were walled off \u2014 reactivation.",
+  more:"<b>IFN-gamma</b> does the same job, which is why HIV carries the same risk. The granuloma's low oxygen is what induced <b>latency</b> in the first place; reactivation favours the <b>upper lobes</b>, where oxygen tension is highest. This is why latent infection is screened for and treated before such a drug is started.",
+  src:"L56 Mycobacterium tuberculosis, slides 9 and 20"},
+
 ];
 
 /* ===================== PRACTICE (his rules: 12/07 12:50pm, 12/07 7:12pm, 12/08 7:59am) =====================
@@ -168,7 +229,10 @@ const prMissedHere = () => [...PR.missed].filter(k=>k.startsWith(PR.mode + ":"))
 
 function prQueue(){
   if(PR.mode==="spec"){
-    let list = DRUGS.filter(prLec);
+    /* a drug that covers nothing on this grid (the anti-mycobacterials) has no spectrum to
+       practise - the answer would be eleven blanks. It stays in the Grid and the Drugs tab. */
+    const hasSpectrum = d => GBUGS.some(b => d.cov[b.id] && d.cov[b.id] !== 0);
+    let list = DRUGS.filter(d => prLec(d) && hasSpectrum(d));
     if(PR.onlyMissed) list = list.filter(d=>PR.missed.has(prKey(d.id)));
     PR.q = prShuffle(list);
   } else if(PR.mode==="treat"){
