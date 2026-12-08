@@ -117,9 +117,22 @@ function renderGrid(){
   head += '</tr></thead>';
 
   const list = DRUGS.filter(matches);
+
+  /* 12/08: HALF THE TABLE WAS CHROME. Measured on the live page: 39 drug rows and 39 header
+     rows - 11 family bands plus 28 class headers - and 23 of those 28 classes hold exactly one
+     drug, so 23 full-width banners each existed to announce a single row. That is why only eight
+     drugs fit on a screen and why he said it was hard to follow.
+
+     A heading earns a row when it heads more than one thing. A class with one drug in the current
+     filter does not get a banner; its name rides on the drug's own row as a chip instead, which
+     also keeps the class explainer one click away wherever you are. */
+  const gsize = {};
+  list.forEach(d=>{ const g = groupKey(d); gsize[g] = (gsize[g]||0) + 1; });
+
   let body = '<tbody>', last = null, lastFam = null;
   list.forEach(d=>{
     const g = groupKey(d);
+    const banded = state.grp !== "none" && gsize[g] > 1;   /* does this group head a real section? */
     if(state.grp==="grp"){                       // two levels: family band, then the class
       const fam = FAMILY[d.grp];
       if(fam && fam!==lastFam){
@@ -127,14 +140,30 @@ function renderGrid(){
         lastFam = fam;
       }
     } else lastFam = null;
-    if(state.grp!=="none" && g!==last){
+    if(banded && g!==last){
       const known = state.grp==="grp" && CLASSES[g];
       body += `<tr class="grp"><td colspan="${GBUGS.length+3}" style="--rail:${rail(d)}"`
             + (known ? ` data-class="${g}"` : "") + `><span class="dot"></span>${g}`
-            + (known ? '<span class="qmark" title="What is this class?">?</span>' : "") + `</td></tr>`;
+            + (known ? '<span class="qmark" title="What is this class?">?</span>' : "")
+            + `<span class="grpn">${gsize[g]} agents</span></td></tr>`;
       last = g;
     }
-    body += `<tr class="drow"><td class="agent" style="--rail:${rail(d)}" data-drug="${d.id}"><b>${d.name}</b><small>${d.sub}</small></td>`;
+    /* the class chip appears exactly where a banner did not already say it */
+    const cls = d.grp && CLASSES[d.grp] ? d.grp : null;
+    const showChip = cls && !(state.grp==="grp" && banded);
+    const chip = showChip
+      ? `<span class="clschip" data-class="${cls}" style="--rail:${rail(d)}">${cls}</span>` : "";
+    /* The chip and the subtitle cannot both fit: measured, the subtitle was being cut to as
+       little as 15px - "oral powder - urinary infection only" showing nothing at all - and the
+       two mostly say the same thing anyway ("aminopenicillins" beside a chip reading
+       "Aminopenicillin"). So a row shows one or the other. The chip wins, because the class is
+       what the grid groups by and it opens the class explainer; the subtitle is one hover away
+       on the drug card. Rows inside a banded class have no chip, so they keep their subtitle -
+       and those are the ones where it carries the real drug list ("cefazolin (IV) ·
+       cephalexin, cefadroxil (PO)"). */
+    const sub = showChip ? "" : (d.sub || "");
+    body += `<tr class="drow"><td class="agent" style="--rail:${rail(d)}" data-drug="${d.id}"><div class="aw"><b>${d.name}</b>`
+          + `<span class="ameta">${chip}${sub?`<small>${sub}</small>`:""}</span></div></td>`;
     GBUGS.forEach(b=>{
       const c = cv(d.cov[b.id]);
       const note = d.covNote && d.covNote[b.id];
@@ -143,10 +172,10 @@ function renderGrid(){
                                 + `<span class="part">${note||"conditional"}</span>`
                               : '<span class="no">✕</span>';
       const cls = (c.v===1?"c-y":c.v==="p"?"c-p":"c-n") + (c.q?" c-q":"");
-      body += `<td class="cell ${cls} ${GSTART.has(b.id)?"gs-"+GKEY[b.group]:""}" data-drug="${d.id}" data-bug="${b.id}">${inner}${c.q?'<sup class="qm">(?)</sup>':""}</td>`;
+      body += `<td class="cell ${cls} ${GSTART.has(b.id)?"gs-"+GKEY[b.group]:""}" data-drug="${d.id}" data-bug="${b.id}"><div class="cw">${inner}${c.q?'<sup class="qm">(?)</sup>':""}</div></td>`;
     });
-    body += `<td class="distc gend" data-drug="${d.id}">${routeTags(d.route)}<span class="dsp">${d.dist||"&mdash;"}</span></td>`;
-    body += `<td class="keyn">${d.key||""}</td></tr>`;
+    body += `<td class="distc gend" data-drug="${d.id}"><div class="aw dw">${routeTags(d.route)}<span class="dsp">${d.dist||"&mdash;"}</span></div></td>`;
+    body += `<td class="keyn"><span>${d.key||""}</span></td></tr>`;
   });
   $("#grid").innerHTML = list.length ? head + body + '</tbody>'
     : head + '<tbody><tr><td class="empty" colspan="14">Nothing matches those filters.</td></tr></tbody>';
@@ -1485,7 +1514,8 @@ function crosshair(bugId, cell){
   if(cell) cell.classList.add("xhair");
 }
 function target(e){
-  return e.target.closest("td.cell") || e.target.closest("td.agent") || e.target.closest("th.bugh")
+  return e.target.closest("td.cell") || e.target.closest(".clschip") || e.target.closest("td.agent")
+      || e.target.closest("th.bugh")
       || e.target.closest("tr.grp td[data-class]") || e.target.closest("td.distc") || e.target.closest(".gterm")
       || e.target.closest(".bx") || e.target.closest(".bn");
 }
@@ -1493,6 +1523,7 @@ function contentFor(el){
   if(el.matches("td.cell"))  return tipForCell(DRUG[el.dataset.drug], BUG[el.dataset.bug]);
   if(el.matches("td.agent")) return tipForDrug(DRUG[el.dataset.drug]);
   if(el.matches("th.bugh"))  return tipForBug(BUG[el.dataset.bug]);
+  if(el.matches(".clschip"))      return tipForClass(el.dataset.class);
   if(el.matches("td[data-class]")) return tipForClass(el.dataset.class);
   if(el.matches("td.distc"))  return tipForDist(DRUG[el.dataset.drug]);
   if(el.matches(".bx"))       return tipForDrug(DRUG[el.dataset.drug]);
