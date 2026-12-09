@@ -116,7 +116,10 @@ function renderGrid(){
   GBUGS.forEach(b=>{ head += `<th class="bugh k-${GKEY[b.group]} ${GSTART.has(b.id)?"gs-"+GKEY[b.group]:""}" data-bug="${b.id}">${b.col}</th>`; });
   head += '</tr></thead>';
 
-  const list = DRUGS.filter(matches);
+  /* 12/09: antifungals are excluded from THIS matrix only. Its eleven columns are bacterial groups,
+     so an antifungal row would be eleven blanks - which is not an answer. They are on the Drugs page
+     and inside each fungal organism's container, where their spectrum is actually meaningful. */
+  const list = DRUGS.filter(d => matches(d) && !d.anti);
 
   /* 12/08: HALF THE TABLE WAS CHROME. Measured on the live page: 39 drug rows and 39 header
      rows - 11 family bands plus 28 class headers - and 23 of those 28 classes hold exactly one
@@ -253,7 +256,9 @@ function renderBugs(){
   const q = state.q.toLowerCase();
   const hit = b => (!q || JSON.stringify(b).toLowerCase().includes(q) || JSON.stringify(BUGTX[b.id]||{}).toLowerCase().includes(q)) && lecOK(b);
   const list = BUGS.filter(hit);
-  const BANDS = [["Gram-positive","gp"],["Gram-negative","gn"],["Other","ot"]];
+  /* 12/09: BANDS was hard-coded to three groups, so an organism whose group was not one of them
+     rendered NOWHERE - silently. checkBands() now fails on exactly that. */
+  const BANDS = [["Gram-positive","gp"],["Gram-negative","gn"],["Fungi","fu"],["Other","ot"]];
   const inBand = g => list.filter(b=>b.group===g);
   let html = `<div class="phead"><h2>Bugs</h2>
       <p>Every organism taught so far: how to identify it, what it causes, and what you give for it. Click a name or a drug for its full card.</p></div>`;
@@ -282,6 +287,7 @@ function renderBugs(){
         <div class="bc-right">
           <div class="bc-sec bc-tx"><div class="bc-h">Treatment</div>${bugTreat(b, t)}
             ${b.grid ? `<div class="bc-grid"><span class="bc-gl">On the grid</span><span class="pills">${coveredBy(b.id)}</span></div>` : ""}</div>
+          ${t && asArr(t.prev).filter(hasTxt).length ? `<div class="bc-sec bc-prev"><div class="bc-h">Prevention</div>${ul(t.prev)}</div>` : ""}
           ${asArr(b.clue).filter(hasTxt).length ? `<div class="bc-sec bc-hy"><div class="bc-h">Exam clue</div>${ul(b.clue)}</div>` : ""}
         </div>
       </article>`;
@@ -1361,6 +1367,7 @@ function fBug(bid, nodeId){
     + fVirulence(t)
     + fBlock("dz", "Clinical", t ? ul(t.dz) : "")
     + treat
+    + fBlock("prev", "Prevention", t ? ul(t.prev) : "")
     + fHY(b.clue)
     + grid
     + fOrigin(FROOT[bid]);
@@ -1459,6 +1466,13 @@ function sameFact(a, b){
   const A = w(a), B = w(b); if(Math.min(A.size, B.size) < 3) return false;
   let hit = 0; A.forEach(x=>{ if(B.has(x)) hit++; });
   return hit / Math.min(A.size, B.size) > 0.68 && hit / Math.max(A.size, B.size) > 0.5;
+}
+/* 12/09: an organism whose `group` matches no band is dropped from the Bugs page without a word.
+   That is how nine fungi rendered nowhere on their first build. A silent drop must be a loud failure. */
+function checkBands(){
+  const known = new Set(Object.keys(GKEY));
+  return BUGS.filter(b=>!known.has(b.group))
+             .map(b=>`${b.id}: group ${JSON.stringify(b.group)} matches no band, so it renders nowhere`);
 }
 function checkPanels(){
   const bad = [];
