@@ -258,7 +258,10 @@ function renderBugs(){
   const list = BUGS.filter(hit);
   /* 12/09: BANDS was hard-coded to three groups, so an organism whose group was not one of them
      rendered NOWHERE - silently. checkBands() now fails on exactly that. */
-  const BANDS = [["Gram-positive","gp"],["Gram-negative","gn"],["Fungi","fu"],["Other","ot"]];
+  /* 12/10: Spirochetes and Parasites. A `group` that matches no band here renders the organism
+     NOWHERE, silently - the 12/09 failure - so every new group gets its band in the same edit. */
+  const BANDS = [["Gram-positive","gp"],["Gram-negative","gn"],["Spirochetes","sp"],
+                 ["Fungi","fu"],["Parasites","pa"],["Other","ot"]];
   const inBand = g => list.filter(b=>b.group===g);
   let html = `<div class="phead"><h2>Bugs</h2>
       <p>Every organism taught so far: how to identify it, what it causes, and what you give for it. Click a name or a drug for its full card.</p></div>`;

@@ -322,6 +322,10 @@ body.cover .bcard .bc-ans:not(.shown)::after{content:"Tap to reveal";position:ab
 .bsec-gp::before{background:var(--gp)} .bsec-gn::before{background:var(--gn)}
 .bsec-fu::before{background:#7b5ea7}  /* 12/09: the Fungi band */
 .bj-fu{--bj:#7b5ea7}
+.bsec-sp::before{background:#1d7a8c}  /* 12/10: the Spirochetes band */
+.bj-sp{--bj:#1d7a8c}
+.bsec-pa::before{background:#9a5b2e}  /* 12/10: the Parasites band */
+.bj-pa{--bj:#9a5b2e}
 .bsec span{font-size:14px;font-weight:500;color:var(--faint);letter-spacing:0}
 .bcard{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:0;background:var(--card);
   border-radius:var(--r-xl);box-shadow:var(--sh-2);margin:0 0 16px;overflow:hidden;border:1px solid rgba(0,0,0,.04)}
