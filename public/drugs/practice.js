@@ -439,7 +439,53 @@ const QBANK = [
   a:"<b>DEET and mosquito nets.</b> Massive hydrocele in an endemic setting means <b><i>Wuchereria bancrofti</i></b>, and that is transmitted by a <b>night-biting mosquito</b>.",
   more:"Ivermectin chemoprophylaxis is for <b>onchocerciasis</b>, not bancroftian filariasis. Washing produce prevents <b>toxocariasis</b>. Deer flies carry <b><i>Loa loa</i></b>. <b>Caution on this one:</b> the answer slide is headed &ldquo;Correct Answer: C&rdquo; while its own explanation argues for A \u2014 the slide contradicts itself, and the reasoning supports <b>A</b>.",
   src:"L62 Blood and Tissue Nematodes, question 4, slides 52 and 53"},
+ {id:"hiv-firstline", topic:"Antiretroviral therapy", tag:"12/14 \u00b7 L66",
+  q:"A 29-year-old is newly diagnosed with HIV. CD4 is 410, viral load 82,000, HLA-B*5701 <b>positive</b>. Which first-line regimen is <b>ruled out</b>?",
+  a:"<b>DTG / abacavir / lamivudine</b> \u2014 abacavir is contraindicated when HLA-B*5701 is positive.",
+  more:"A positive HLA-B*5701 predicts a severe <b>hypersensitivity reaction</b>: fever, rash, GI and respiratory symptoms, and it can be fatal on re-challenge. It is the one pharmacogenomic test built into choosing an HIV regimen, and it rules abacavir out permanently \u2014 not just today. Any of the other three first-line regimens is fine here.",
+  src:"L66 Antiretroviral Therapy, slides 33 and 42"},
 
+ {id:"hiv-insti-rule", topic:"Antiretroviral therapy", tag:"12/14 \u00b7 L66",
+  q:"What is the one structural rule for building a first-line HIV regimen?",
+  a:"<b>Two NRTIs plus an integrase inhibitor.</b>",
+  more:"He said it outright at <i>0:40:02</i>: <i>&ldquo;The key here is you have to have an integrase inhibitor.&rdquo;</i> Three of the four first-line regimens are 2 NRTIs + an INSTI; the fourth, DTG/3TC, drops one NRTI and still keeps the INSTI. The INSTI is the non-negotiable part.",
+  src:"L66 Antiretroviral Therapy, slide 42; 0:39:11 and 0:40:02"},
+
+ {id:"hiv-wic", topic:"Antiretroviral therapy", tag:"12/14 \u00b7 L66",
+  q:"A patient on bictegravir has gained 9 kg in a year, sleeps badly, and her creatinine has risen from 0.8 to 1.0. What is going on?",
+  a:"<b>The INSTI class effects</b> \u2014 weight gain, insomnia and a creatinine rise. None of this means the drug is failing or the kidney is injured.",
+  more:"The creatinine rise reflects <b>blocked tubular secretion</b> of creatinine, not a fall in glomerular filtration. Remember the three as <b>W-I-C</b>: <b>W</b>eight, <b>I</b>nsomnia, <b>C</b>reatinine. They belong to every &minus;tegravir, not to bictegravir alone.",
+  src:"L66 Antiretroviral Therapy, slide 35; the class-effects discussion at 0:33\u20130:35"},
+
+ {id:"hiv-dtg-antacid", topic:"Antiretroviral therapy", tag:"12/14 \u00b7 L66",
+  q:"A man on DTG/3TC has a rising viral load. He insists he has not missed a dose, and he has recently started taking calcium and iron tablets with his medication. What happened?",
+  a:"<b>Dolutegravir binds divalent cations.</b> Calcium, iron and antacids block its absorption, so he has effectively been under-dosed.",
+  more:"This is an adherence problem the patient cannot see: he is taking the pill, but it is not getting in. The fix is to <b>separate the doses</b>, not to change the regimen. Note that on a two-drug regimen there is less margin \u2014 which is why DTG/3TC is not used when the picture is uncertain.",
+  src:"L66 Antiretroviral Therapy, slide 27"},
+
+ {id:"hiv-rilpivirine", topic:"Antiretroviral therapy", tag:"12/14 \u00b7 L66",
+  q:"Which two administration rules does <b>rilpivirine</b> carry, and what single fact explains both?",
+  a:"<b>Take it with a meal</b> and <b>no proton pump inhibitors</b> \u2014 because it needs food <i>and</i> stomach acid to be absorbed.",
+  more:"Both rules come from the same absorption problem, which is why neither is a soft caution. The third limit is different: rilpivirine <b>fails above a viral load of 100,000</b>, so it is a switch drug for patients already suppressed, not a starting drug for someone with high viraemia.",
+  src:"L66 Antiretroviral Therapy, slide 36"},
+
+ {id:"hiv-iris", topic:"HIV", tag:"12/14 \u00b7 L65-L66",
+  q:"Six weeks after starting ART, a patient whose CD4 has climbed from 40 to 180 develops worsening fever and enlarging lymph nodes. What is this, and what do you do with the ART?",
+  a:"<b>IRIS</b> \u2014 immune reconstitution inflammatory syndrome. <b>Continue the ART</b> and treat the unmasked infection.",
+  more:"The patient is getting worse <i>because the treatment is working</i>: the returning immune system is now able to mount a response against an infection it had been ignoring. Stopping the ART is the harmful move. He used the word <b>unmasking</b> for it at <i>0:46:11</i>.",
+  src:"L66 Antiretroviral Therapy; 0:46:11"},
+
+ {id:"hiv-uu", topic:"HIV", tag:"12/14 \u00b7 L65",
+  q:"Which partner poses the higher risk of sexual HIV transmission: one not on treatment with a detectable viral load, or one on ART with a durably undetectable viral load?",
+  a:"<b>The untreated partner with a detectable viral load</b> \u2014 whatever the sexual act. A durably undetectable viral load means <b>no sexual transmission at all</b>.",
+  more:"This was the in-class poll that caught people out, and he stopped to teach <b>U = U</b> because of it. The per-act risk ranking (blood transfusion, then receptive anal intercourse, then needle sharing) tells you which <i>act</i> is riskier \u2014 but if the viral load is undetectable, there is no risk to rank.",
+  src:"L65 HIV Biology, slide 27; the poll he stopped for"},
+
+ {id:"hiv-vl-not-cd4", topic:"HIV", tag:"12/14 \u00b7 L66",
+  q:"A patient on ART for four months has a viral load that is undetectable, but his CD4 is still only 190. Is the regimen working?",
+  a:"<b>Yes.</b> The viral load says the drugs are working; the CD4 reflects damage already done and recovers slowly.",
+  more:"His line, said twice: <i>&ldquo;I don't care about CD4 count. I care about the viral load.&rdquo;</i> (<i>0:49:19</i>) \u2014 he means for judging <b>the regimen</b>. The CD4 still matters for a different decision: whether this patient needs opportunistic-infection prophylaxis, which at 190 he does.",
+  src:"L66 Antiretroviral Therapy; 0:49:19 \u2014 spoken, not on a slide"},
 ];
 
 /* ===================== PRACTICE (his rules: 12/07 12:50pm, 12/07 7:12pm, 12/08 7:59am) =====================

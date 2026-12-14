@@ -31,7 +31,7 @@
 */
 
 "use strict";
-const UPDATED = "12/11/2026 \u2014 through L64 \u00b7 malaria and the principles of virology \u00b7 1 parasite, 8 antimalarials";
+const UPDATED = "12/14/2026 \u2014 through L66 \u00b7 HIV biology and antiretroviral therapy \u00b7 1 virus, 13 antiretrovirals";
 
 /* ============================ DATA: BUGS ============================ */
 const BUGS = [
@@ -482,6 +482,14 @@ const BUGS = [
   clue:["<b>Visceral larva migrans</b> with marked eosinophilia; <b>ocular larva migrans</b> with <b>leukocoria</b>",
         "Not a filaria: no vector, no microfilariae in blood, no <i>Wolbachia</i>"],
   cover:"Nothing if mild; albendazole for visceral disease; high-dose corticosteroids plus albendazole if sight is threatened."},
+
+ {id:"hiv", col:"HIV", group:"Viruses", grid:false, name:"HIV",
+  full:"Human immunodeficiency virus (HIV-1 and HIV-2)",
+  what:"An <b>enveloped retrovirus</b> that infects <b>CD4-positive</b> T cells, macrophages and dendritic cells.",
+  why:"It carries its own <b>reverse transcriptase</b>, <b>integrase</b> and <b>protease</b> inside the particle, because no human cell can copy RNA into DNA. Those three enzymes are the three main drug targets, and the error-prone reverse transcriptase is where <b>resistance</b> comes from.",
+  clue:["<b>Integration makes it permanent</b>: the provirus sits silent in resting memory CD4 cells, which is why therapy is lifelong and why there is no cure",
+        "<b>CD4 &lt;200</b> defines AIDS; the co-receptor (<b>CCR5</b> early, <b>CXCR4</b> later) decides which cells it infects"],
+  cover:"Lifelong combination therapy: <b>2 NRTIs plus an integrase inhibitor</b>, started at diagnosis whatever the CD4 count."},
 
 ];
 
@@ -1213,6 +1221,26 @@ const BUGTX = {
   note:["About <b>5%</b> of the United States population is seropositive, over 30% in some regions",
         "Risk factors: <b>dog ownership</b>, children far more than adults, poor sanitation, hot humid climates",
         "Not a filarial disease: no vector, no microfilariae in blood, no <i>Wolbachia</i>"]},
+ hiv:{added:"12/14 \u00b7 L65-L66",
+  vir:{cap:[null, false], noCap:true,
+    f:["<b>Enter</b>: <b>gp120</b> binds <b>CD4</b> and then a co-receptor (<b>CCR5</b> or <b>CXCR4</b>); <b>gp41</b> fuses the membranes",
+       "<b>Hide</b>: <b>integrase</b> splices the viral DNA into the host chromosome as a <b>provirus</b> &mdash; from here the infection is permanent and can stay silent for years",
+       "<b>Evolve</b>: <b>reverse transcriptase is error-prone</b>, so variants appear constantly; partial drug pressure selects the resistant ones",
+       "<b>Destroy immunity</b>: progressive loss of CD4 cells, until opportunistic infection becomes possible below <b>200</b>"]},
+  ident:[["4th-gen Ag/Ab immunoassay","+"],["HIV-1/HIV-2 differentiation assay","+"],["HIV-1 RNA for acute disease",""]],
+  dz:["<b>Acute</b>: a mononucleosis-like illness at 2&ndash;4 weeks, with very high viraemia and a steep CD4 drop",
+      "<b>Clinical latency</b>: years of continuing replication and slow CD4 decline",
+      "<b>AIDS</b>: CD4 <b>&lt;200</b>, with opportunistic infection"],
+  first:"<b>2 NRTIs + an INSTI</b> &mdash; BIC/TAF/FTC, DTG/abacavir/3TC, or DTG + TAF/FTC",
+  alt:"<b>DTG/3TC</b> as a two-drug regimen &mdash; not with hepatitis B, a high viral load, or an unknown genotype",
+  note:["<b>Start at diagnosis</b>, whatever the CD4 count. Draw the baseline labs but do not wait for them",
+        "<b>Follow the viral load, not the CD4</b>, to judge whether the regimen works",
+        "<b>Check HLA-B*5701</b> before abacavir; a positive test means hypersensitivity",
+        "<b>IRIS</b> &mdash; worsening as immunity returns &mdash; is treated by <b>continuing</b> the ART and treating the unmasked infection"],
+  prev:["<b>PrEP</b>: daily TDF/FTC or TAF/FTC, or injectable cabotegravir",
+        "<b>PEP</b>: three drugs, started <b>within 72 hours</b> and continued <b>28 days</b>",
+        "<b>Perinatal</b>: ART through pregnancy drops transmission from high to <b>&lt;1%</b>",
+        "<b>U=U</b>: a durably undetectable viral load means <b>no sexual transmission</b>"]},
 };
 
 const GBUGS = BUGS.filter(b=>b.grid);
@@ -2522,6 +2550,136 @@ const DRUGS = [
  note:["<b>CONTRAINDICATED in onchocerciasis</b> \u2014 the slide says so in capitals","Rule out <i>Onchocerca</i> by <b>serology</b> before giving it for loiasis","Lymphedema is irreversible, so DEC treats the infection and not the swelling","Recurrence follows if adult worms survive"],
  holes:["Contraindicated in onchocerciasis","No bacterial activity"],
  cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiparasitic — no activity against bacteria.",mssa:"Antiparasitic — no activity against bacteria.",strep:"Antiparasitic — no activity against bacteria.",efcls:"Antiparasitic — no activity against bacteria.",efcum:"Antiparasitic — no activity against bacteria.",lister:"Antiparasitic — no activity against bacteria.",entero:"Antiparasitic — no activity against bacteria.",esbl:"Antiparasitic — no activity against bacteria.",pseudo:"Antiparasitic — no activity against bacteria.",anaer:"Antiparasitic — no activity against bacteria.",atyp:"Antiparasitic — no activity against bacteria."}},
+{id:"dolutegravir", name:"Dolutegravir", sub:"DTG", grp:"INSTI (integrase inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>Very difficult to develop resistance to</b> &mdash; which is what makes two-drug regimens possible", mech:"Blocks integrase strand transfer, so the viral DNA is never spliced into the host genome", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"The workhorse INSTI, and the one in three of the four first-line regimens. Its high resistance barrier is the single property everything else follows from.",
+ nameHook:"&minus;<b>tegravir</b> = in<b>tegra</b>se.",
+ uses:["First line in <b>DTG/abacavir/lamivudine</b> (HLA-B*5701 negative only)","First line as <b>DTG + TAF/FTC</b> or TDF/FTC","<b>DTG/3TC</b> as a two-drug regimen"],
+ adverse:["Class effect: <b>weight gain</b>, <b>insomnia</b>, <b>rise in creatinine</b>","<b>Binds divalent cations</b> &mdash; antacids, calcium and iron block its absorption"],
+ note:["<b>Few drug-drug interactions</b>, unlike the protease inhibitors","Separate it from antacids and supplements, or absorption fails"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"bictegravir", name:"Bictegravir", sub:"BIC", grp:"INSTI (integrase inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>The smallest single-tablet regimen</b> available (BIC/TAF/FTC)", mech:"Blocks integrase strand transfer", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"The most commonly prescribed INSTI now, because the whole regimen is one small pill.",
+ nameHook:"&minus;<b>tegravir</b> = in<b>tegra</b>se.",
+ uses:["First line as <b>BIC/TAF/FTC</b>, a single tablet"],
+ adverse:["Class effect: <b>weight gain</b>, <b>insomnia</b>, <b>rise in creatinine</b>"],
+ note:["Co-formulated only &mdash; it is not given on its own"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"cabotegravir", name:"Cabotegravir", sub:"long-acting injectable", grp:"INSTI (integrase inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"IM", hallmark:"<b>The only INSTI you give as a shot</b> rather than a tablet", mech:"Blocks integrase strand transfer; formulated as a long-acting injectable", route:"IM", oral:false, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"Solves adherence for people who cannot or will not take a daily pill, and is also licensed for PrEP.",
+ nameHook:"&minus;<b>tegravir</b> = in<b>tegra</b>se.",
+ uses:["<b>Monthly injection with rilpivirine</b> as a complete regimen","<b>PrEP</b> as an injectable"],
+ adverse:["Class effect: <b>weight gain</b>, <b>insomnia</b>, <b>rise in creatinine</b>","<b>Injection-site reactions</b>"],
+ note:["Switch patients only &mdash; the viral load should already be suppressed"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"raltegravir", name:"Raltegravir", sub:"RAL", grp:"INSTI (integrase inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>The first integrase inhibitor</b>, and the only one dosed twice daily", mech:"Blocks integrase strand transfer", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"Historically the proof that integrase was druggable. Still used, but twice-daily dosing and a lower resistance barrier than dolutegravir have displaced it.",
+ nameHook:"&minus;<b>tegravir</b> = in<b>tegra</b>se.",
+ uses:["Alternative INSTI when dolutegravir or bictegravir cannot be used"],
+ adverse:["Class effect: <b>weight gain</b>, <b>insomnia</b>, <b>rise in creatinine</b>","Rare myopathy and raised creatine kinase"],
+ note:["<b>Twice daily</b> &mdash; the dosing is what sets it apart"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"tenofovir", name:"Tenofovir", sub:"TDF and TAF", grp:"NRTI (nucleoside RT inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>TAF spares the kidney and bone; TDF does not</b>", mech:"A nucleotide analogue incorporated by reverse transcriptase, causing <b>chain termination</b>", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"The backbone nucleoside of nearly every regimen, in two forms. TAF reaches the cell at a far lower plasma level, which is the whole reason it is gentler.",
+ nameHook:"",
+ uses:["Backbone of first-line regimens, paired with FTC or 3TC","<b>PrEP</b>, as TDF/FTC or TAF/FTC","Also treats <b>hepatitis B</b>"],
+ adverse:["<b>TDF</b>: renal toxicity and <b>bone mineral density loss</b>","<b>TAF</b>: far less of both"],
+ note:["<b>Do not stop it in hepatitis B coinfection</b> without a plan &mdash; withdrawal can flare the hepatitis"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"ftc3tc", name:"Emtricitabine / lamivudine", sub:"FTC and 3TC", grp:"NRTI (nucleoside RT inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>The partner nucleoside in almost every regimen</b>, and both are active against hepatitis B", mech:"Cytidine analogues incorporated by reverse transcriptase, causing <b>chain termination</b>", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"Interchangeable in practice, extremely well tolerated, and the reason a regimen can be one small tablet.",
+ nameHook:"",
+ uses:["Paired with tenofovir or abacavir in every first-line regimen","<b>3TC</b> is the partner in the two-drug regimen DTG/3TC","Both also treat <b>hepatitis B</b>"],
+ adverse:["Very well tolerated","Hyperpigmentation of palms and soles with FTC, uncommon"],
+ note:["<b>Hepatitis B matters here too</b>: stopping can flare it"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"abacavir", name:"Abacavir", sub:"ABC", grp:"NRTI (nucleoside RT inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>HLA-B*5701 must be negative before you prescribe it</b>", mech:"A guanosine analogue incorporated by reverse transcriptase, causing <b>chain termination</b>", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"A perfectly good nucleoside with one absolute rule attached. The hypersensitivity reaction is immunologically mediated and can be fatal on re-exposure.",
+ nameHook:"",
+ uses:["First line as <b>DTG/abacavir/lamivudine</b>, in HLA-B*5701-negative patients only"],
+ adverse:["<b>Hypersensitivity reaction</b> in HLA-B*5701-positive patients &mdash; fever, rash, GI and respiratory symptoms"],
+ note:["<b>Never re-challenge</b> after a hypersensitivity reaction","<b>Test before you prescribe</b> &mdash; this is the one pharmacogenomic test in the regimen"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"efavirenz", name:"Efavirenz", sub:"EFV", grp:"NNRTI (non-nucleoside RT inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>CNS effects</b> &mdash; agitation, insomnia, vivid dreams &mdash; are why it is no longer started", mech:"Binds reverse transcriptase at an allosteric site, changing its shape so it cannot work", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"Historically enormous: the first single-tablet regimen in the United States was built on it. Displaced by what it does to sleep and mood, and by a low resistance barrier.",
+ nameHook:"&minus;<b>virine</b> and efa<b>virenz</b> = NNRTI.",
+ uses:["Rarely started now; seen in patients maintained on older regimens"],
+ adverse:["<b>Significant CNS effects</b>: agitation, insomnia, vivid dreams, depression","Rash"],
+ note:["<b>A single point mutation gives class resistance</b> &mdash; that low barrier is why it is not first line"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"rilpivirine", name:"Rilpivirine", sub:"RPV", grp:"NNRTI (non-nucleoside RT inhibitor)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>With a meal, no PPIs, and not above a viral load of 100,000</b>", mech:"Binds reverse transcriptase at an allosteric site", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"Gentler than efavirenz, but fussy: it needs food and stomach acid to be absorbed at all, which is why both administration rules exist.",
+ nameHook:"&minus;<b>virine</b> = NNRTI.",
+ uses:["Switch patients whose viral load is already low","The partner for <b>cabotegravir</b> in the monthly injection"],
+ adverse:["Better tolerated than efavirenz","Rash; QT prolongation at high doses"],
+ note:["<b>Must be taken with a meal</b>","<b>No proton pump inhibitors</b> &mdash; it needs acid to dissolve","<b>Fails above a viral load of 100,000</b>"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"darunavir", name:"Darunavir", sub:"DRV, always boosted", grp:"Protease inhibitor (HIV)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>The protease inhibitor still in regular use</b>", mech:"Blocks HIV protease, so the budded particle never matures and cannot infect another cell", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"A high resistance barrier makes it the PI for second-line and resistant disease. Always given with ritonavir or cobicistat.",
+ nameHook:"&minus;<b>navir</b> = protease (navi-gates the protease).",
+ uses:["Second-line therapy and <b>resistant disease</b>","Always <b>boosted</b>"],
+ adverse:["<b>CYP450 interactions</b>","Raised LFTs","Diarrhea and other GI effects","Rash (sulfonamide moiety)"],
+ note:["<b>Check every other medicine the patient takes</b> &mdash; interactions are the practical problem","<i>0:23:58:</i> &ldquo;I'm not going to ask you to know any of them except for atazanavir and darunavir&rdquo;"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"atazanavir", name:"Atazanavir", sub:"ATV, boosted", grp:"Protease inhibitor (HIV)", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>Indirect hyperbilirubinemia</b> &mdash; jaundice without liver injury", mech:"Blocks HIV protease, preventing maturation", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"The other PI he named. Its characteristic effect is a benign unconjugated hyperbilirubinemia that frightens patients and is not liver damage.",
+ nameHook:"&minus;<b>navir</b> = protease.",
+ uses:["An alternative boosted protease inhibitor"],
+ adverse:["<b>Indirect (unconjugated) hyperbilirubinemia</b> and jaundice","<b>CYP450 interactions</b>","Nephrolithiasis"],
+ note:["<b>Needs stomach acid</b>, so PPIs interfere here too"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"maraviroc", name:"Maraviroc", sub:"MVC", grp:"CCR5 antagonist", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>Works only on CCR5-tropic virus</b> &mdash; tropism must be tested first", mech:"Blocks the <b>CCR5</b> co-receptor on the host cell, so gp120 cannot complete attachment", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"The only drug here that targets a <b>host</b> protein rather than a viral one. That is also why tropism decides whether it can work at all.",
+ nameHook:"",
+ uses:["Salvage and specialised use, in patients with CCR5-tropic virus"],
+ adverse:["Hepatotoxicity","Orthostatic hypotension"],
+ note:["<b>Not active against CXCR4-tropic HIV-1</b> &mdash; a tropism assay comes first","A homozygous <b>CCR5&Delta;32</b> deletion is the natural version of this drug"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
+{id:"boosters", name:"Ritonavir / cobicistat", sub:"pharmacokinetic boosters", grp:"Pharmacokinetic booster", color:"other", anti:"viral", grid:false,
+ dist:"PO", hallmark:"<b>Cobicistat has no antiviral activity at all</b> &mdash; it exists only to raise another drug's level", mech:"Inhibits <b>CYP3A4</b>, slowing metabolism of the drug it accompanies", route:"PO", oral:true, bl:false, added:"12/14 \u00b7 L66", spec:"Antiretroviral",
+ why:"Not antivirals in the role they are used for. Ritonavir does have antiviral activity, but not at booster doses; cobicistat has none.",
+ nameHook:"",
+ uses:["Given with a <b>protease inhibitor</b> to keep its level high enough to work","Also boosts elvitegravir"],
+ adverse:["<b>Extensive CYP450 drug interactions</b> &mdash; the reason to review every co-prescription"],
+ note:["<b>The booster is the interaction</b>: the same mechanism that helps the regimen is what collides with statins, rifampin and much else"],
+ holes:["No activity against any bacterium, fungus or parasite"],
+ cov:{mrsa:0,mssa:0,strep:0,efcls:0,efcum:0,lister:0,entero:0,esbl:0,pseudo:0,anaer:0,atyp:0}, cw:{mrsa:"Antiviral — no activity against bacteria.",mssa:"Antiviral — no activity against bacteria.",strep:"Antiviral — no activity against bacteria.",efcls:"Antiviral — no activity against bacteria.",efcum:"Antiviral — no activity against bacteria.",lister:"Antiviral — no activity against bacteria.",entero:"Antiviral — no activity against bacteria.",esbl:"Antiviral — no activity against bacteria.",pseudo:"Antiviral — no activity against bacteria.",anaer:"Antiviral — no activity against bacteria.",atyp:"Antiviral — no activity against bacteria."}},
+
 ];
 
 /* ===================== DATA: DRUG CLASSES =====================
@@ -2637,6 +2795,30 @@ const CLASSES = {
 "Topical protein-synthesis agent":{one:"Blocks isoleucyl-tRNA synthetase, a target no other antibiotic uses.",
   why:"Because nothing else shares the target there is no cross-resistance, and it binds the human enzyme poorly, so it is very well tolerated. Its relative weakness against normal skin flora is deliberate — it clears the staphylococcus and leaves the defenders.",
   rule:"<b>Unique target, topical use.</b>", shared:"Contact dermatitis from the ointment base."},
+"INSTI (integrase inhibitor)":{one:"Blocks integrase, so the viral DNA is never spliced into the host genome.",
+  why:"Integration is the step that makes HIV permanent: once the provirus is in the chromosome it is there for the life of the cell. Blocking strand transfer stops the infection before it becomes irreversible, which is why this class anchors every first-line regimen.",
+  rule:"<b>&minus;tegravir = integrase.</b> Dolutegravir, bictegravir, cabotegravir, raltegravir.",
+  shared:"Weight gain, insomnia and a rise in creatinine \u2014 the three class effects (W-I-C). The creatinine rise reflects blocked tubular secretion, not kidney injury."},
+"NRTI (nucleoside RT inhibitor)":{one:"Nucleoside and nucleotide analogues that cause chain termination during reverse transcription.",
+  why:"Each one looks enough like a real nucleoside to be incorporated, but lacks the 3' hydroxyl the next bond needs. The chain simply stops. Selectivity comes from reverse transcriptase accepting them far more readily than human polymerases do.",
+  rule:"<b>Built into the chain, then the chain ends.</b> Tenofovir, emtricitabine, lamivudine, abacavir.",
+  shared:"The current agents are well tolerated. The <b>older</b> NRTIs \u2014 zidovudine, stavudine, didanosine \u2014 are the ones that carry mitochondrial toxicity, lactic acidosis and lipoatrophy."},
+"NNRTI (non-nucleoside RT inhibitor)":{one:"Binds reverse transcriptase at an allosteric site and deforms it.",
+  why:"Not an analogue of anything: it wedges into a hydrophobic pocket next to the active site and changes the enzyme's shape. That is why a single point mutation in that pocket destroys the whole class at once.",
+  rule:"<b>&minus;virine, and efavirenz.</b> Binds the enzyme instead of the chain.",
+  shared:"Rash, and a <b>low barrier to resistance</b> \u2014 one mutation costs the class. Efavirenz adds CNS effects; rilpivirine adds its food and acid requirements."},
+"Protease inhibitor (HIV)":{one:"Blocks HIV protease, so budded particles never mature.",
+  why:"The virus makes its proteins as long polyproteins that protease must cut into working pieces. Block it and the particle still buds, but it is immature and cannot infect anything. The step is after assembly, which is why these drugs do not stop a cell already producing virus from producing it.",
+  rule:"<b>&minus;navir = protease.</b> Darunavir and atazanavir are the two he named.",
+  shared:"<b>CYP450 interactions</b> \u2014 the practical problem with the whole class \u2014 raised LFTs and GI upset. Always given <b>boosted</b>. The metabolic syndrome and lipodystrophy belong to the <b>older</b> agents."},
+"CCR5 antagonist":{one:"Blocks the host CCR5 co-receptor so gp120 cannot complete attachment.",
+  why:"The only antiretroviral that targets a human protein rather than a viral one. People homozygous for the CCR5&Delta;32 deletion are largely resistant to HIV, which is the natural experiment the drug imitates \u2014 and the reason it does nothing against CXCR4-tropic virus.",
+  rule:"<b>Maraviroc, and only for CCR5-tropic virus.</b> Test tropism first.",
+  shared:"Hepatotoxicity and orthostatic hypotension. Requires a tropism assay before it can be prescribed at all."},
+"Pharmacokinetic booster":{one:"Inhibits CYP3A4 to keep another drug's level high enough to work.",
+  why:"Protease inhibitors are cleared too fast to be dosed practically on their own. Deliberately poisoning the enzyme that clears them turns a three-times-daily drug into a once-daily one. <b>Cobicistat has no antiviral activity at all</b>; ritonavir does, but not at these doses.",
+  rule:"<b>Not an antiviral in this role</b> \u2014 it exists to raise a level.",
+  shared:"Extensive CYP450 drug interactions, which is the same mechanism as the benefit."},
 };
 
 /* Two-level grouping (his 12/04 correction): the big band is the mechanism family, and the
@@ -2814,7 +2996,19 @@ const LISTS = [
         ["<b>MSSA</b>","IV <b>nafcillin or cefazolin</b> &middot; PO <b>dicloxacillin or cephalexin</b>","A &beta;-lactam beats vancomycin here. Once MSSA is known, stop the vancomycin."],
         ["<b>MRSA</b>, sick patient","<b>Vancomycin</b> or <b>daptomycin</b> (linezolid, ceftaroline possible)","<b>Never daptomycin in pneumonia</b> &mdash; surfactant inactivates it."],
         ["<b>MRSA</b>, outpatient skin","<b>TMP-SMX</b>, <b>doxycycline</b> or <b>linezolid</b>","Clindamycin is on the slide but he said never to use it, because of <i>C. difficile</i>."],
-        ["<b>Coagulase-negative staph</b>","<b>Vancomycin</b> if resistant; <b>remove the device</b>","First decide whether it is real at all: no hardware usually means contaminant."]]}
+        ["<b>Coagulase-negative staph</b>","<b>Vancomycin</b> if resistant; <b>remove the device</b>","First decide whether it is real at all: no hardware usually means contaminant."]]},
+ {h:"The four first-line HIV regimens", lead:"Slide 42, and his instruction on it: <b>\u201cYou should memorize these.\u201d</b> The shape to carry is <b>2 NRTIs + an integrase inhibitor</b> \u2014 <i>0:40:02,</i> \u201cThe key here is you have to have an integrase inhibitor.\u201d",
+  rows:[["<b>BIC / TAF / FTC</b>","Single tablet","The smallest of them, and the most commonly prescribed INSTI regimen now."],
+        ["<b>DTG / abacavir / 3TC</b>","Single tablet","<b>Only if HLA-B*5701 is negative</b> \u2014 a positive test means hypersensitivity, permanently."],
+        ["<b>DTG + TAF / FTC</b>","Two pills","The flexible pairing; TDF substitutes for TAF where needed, at the cost of kidney and bone."],
+        ["<b>DTG / 3TC</b>","Two drugs only","Possible <b>only</b> because dolutegravir resists resistance. Not with hepatitis B, a high viral load, or an unknown genotype."]]},
+ {h:"Antiretrovirals, by the step they block", lead:"L64 taught that each step of the viral life cycle is a drug target. L66 filled in the names. This is that table with HIV's drugs in it.",
+  rows:[["<b>1. Attachment</b>","<b>Maraviroc</b> (CCR5 antagonist)","gp120 needs CD4 <i>and</i> a co-receptor. Blocking CCR5 on the host cell stops the second handshake \u2014 and does nothing to CXCR4-tropic virus."],
+        ["<b>2. Fusion</b>","<b>Enfuvirtide</b> (not on his list)","gp41 pulls the two membranes together. Blocking it leaves the virus stuck outside."],
+        ["<b>3. Reverse transcription</b>","<b>NRTIs</b> and <b>NNRTIs</b>","No human cell can copy RNA into DNA, so the enzyme is purely viral \u2014 the cleanest target there is. NRTIs end the chain; NNRTIs deform the enzyme."],
+        ["<b>4. Integration</b>","<b>INSTIs</b> \u2014 every &minus;tegravir","The step that makes HIV permanent. Block it and the provirus is never formed."],
+        ["<b>5. Transcription and assembly</b>","&mdash;","Host RNA polymerase II does this work, so there is no viral target to hit."],
+        ["<b>6. Maturation</b>","<b>Protease inhibitors</b> \u2014 every &minus;navir","The particle still buds, but uncut polyproteins leave it immature and non-infectious."]]},
 ];
 
 /* ============================ DATA: GLOSSARY ============================ */
@@ -2954,7 +3148,16 @@ const GLOSS = {
  "Protein A":"<i>S. aureus</i> wall protein that binds the Fc tail of IgG the wrong way round, so neutrophils cannot recognize the antibody.",
  "TSST-1":"Toxic shock syndrome toxin 1 &mdash; an <i>S. aureus</i> superantigen that binds MHC class II and the T cell receptor.",
  "CoNS":"Coagulase-negative staphylococci: <i>S. epidermidis</i> (devices), <i>S. saprophyticus</i> (urine), <i>S. lugdunensis</i> (native-valve endocarditis).",
- "Bacteremia":"Bacteria in the bloodstream, usually in small numbers and cleared silently. Not the same as sepsis: either can occur without the other."
+ "Bacteremia":"Bacteria in the bloodstream, usually in small numbers and cleared silently. Not the same as sepsis: either can occur without the other.",
+ provirus:"HIV DNA once integrase has spliced it into a host chromosome. From that point the infection is permanent, and it can sit silent in a resting memory CD4 cell for years \u2014 which is why therapy is lifelong and why there is no cure.",
+ tropism:"Which co-receptor a particular HIV strain uses: <b>CCR5</b> (macrophages and memory T cells; the transmitted virus) or <b>CXCR4</b> (naive T cells; appears later). It must be tested before maraviroc, which works only against CCR5-tropic virus.",
+ genotype:"Sequencing the patient's virus to see which drugs it already resists. Drawn at baseline before starting, and repeated when a regimen fails and adherence has been excluded.",
+ iris:"Immune reconstitution inflammatory syndrome. As ART restores immunity, the returning immune response attacks an infection the suppressed system had been ignoring, and the patient gets worse while the treatment is working. <b>Continue the ART</b> and treat the unmasked infection.",
+ uequalsu:"Undetectable = untransmittable. A person with a durably suppressed viral load <b>cannot transmit HIV sexually</b>. It is why a partner's viral load matters more than which sexual act is involved.",
+ prep:"Pre-exposure prophylaxis: daily TDF/FTC or TAF/FTC, or injectable cabotegravir, taken before exposure by someone at ongoing risk.",
+ pep:"Post-exposure prophylaxis: <b>three</b> drugs \u2014 two NRTIs plus an INSTI \u2014 started <b>within 72 hours</b> of an exposure and continued for <b>28 days</b>.",
+ boosted:"Given together with ritonavir or cobicistat, which inhibit CYP3A4 so the main drug is cleared more slowly. Every protease inhibitor in current use is boosted.",
+ hlab5701:"A genetic marker that predicts a severe hypersensitivity reaction to <b>abacavir</b>. It must be tested before abacavir is prescribed, and a positive result rules the drug out permanently.",
 };
 
 /* ============================ ENGINE ============================ */
@@ -2963,7 +3166,7 @@ const state = {grp:"grp", q:"", lec:"", filters:new Set(), cover:false};
 const CLR = {folate:"--c-folate",pcn:"--c-pcn",ceph:"--c-ceph",carb:"--c-carb",mono:"--c-mono",combo:"--c-combo",other:"--c-other"};
 const rail = d=>`var(${CLR[d.color]||"--c-other"})`;
 const DRUG = Object.fromEntries(DRUGS.map(d=>[d.id,d]));
-const GKEY = {"Gram-positive":"gp","Gram-negative":"gn","Spirochetes":"sp","Fungi":"fu","Parasites":"pa","Other":"ot"};
+const GKEY = {"Gram-positive":"gp","Gram-negative":"gn","Spirochetes":"sp","Fungi":"fu","Parasites":"pa","Viruses":"vi","Other":"ot"};
 /* the first bug column of each group — gets the heavy divider on its left edge */
 const GSTART = new Set((()=>{ const seen=new Set(), out=[];
   GBUGS.forEach(b=>{ if(!seen.has(b.group)){ seen.add(b.group); out.push(b.id); } });
