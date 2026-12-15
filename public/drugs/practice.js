@@ -486,6 +486,57 @@ const QBANK = [
   a:"<b>Yes.</b> The viral load says the drugs are working; the CD4 reflects damage already done and recovers slowly.",
   more:"His line, said twice: <i>&ldquo;I don't care about CD4 count. I care about the viral load.&rdquo;</i> (<i>0:49:19</i>) \u2014 he means for judging <b>the regimen</b>. The CD4 still matters for a different decision: whether this patient needs opportunistic-infection prophylaxis, which at 190 he does.",
   src:"L66 Antiretroviral Therapy; 0:49:19 \u2014 spoken, not on a slide"},
+,
+{
+  q:"Acyclovir terminates DNA synthesis, yet it is safe enough to give a healthy person. Why does it not damage uninfected cells?",
+  a:"<b>It is inert until a VIRAL enzyme activates it.</b> Viral thymidine kinase adds the first phosphate; host kinases add the second and third. An uninfected cell has no viral thymidine kinase, so the drug is never switched on there.",
+  more:"This is the single idea the whole lecture hangs on: it explains the safety margin, the spectrum (only the three alphaherpesviruses, which all carry the enzyme), and both resistance mechanisms. A student flagged in lecture that viral thymidine kinase is on the exam, and the lecturer agreed he had said the phrase many times that day.",
+  src:"L67 Herpes Simplex Viruses, slide 35"},
+{
+  q:"Acyclovir has no useful effect on CMV, and little useful effect on EBV. Are these the same reason?",
+  a:"<b>No \u2014 two different reasons.</b> <b>CMV lacks viral thymidine kinase</b>, so the drug is never activated at all. <b>EBV is listed as active</b>, but of limited utility, because acyclovir works in the <b>lytic</b> phase and EBV disease is primarily <b>latent</b>.",
+  more:"Collapsing these into one fact is the commonest way to get this wrong. Mnemonic: <b>CMV lacks the key. EBV is asleep.</b>",
+  src:"L67 Herpes Simplex Viruses, slide 36"},
+{
+  q:"A 70-year-old has a painful vesicular rash in one thoracic dermatome. She says she never had chickenpox. Does that change your diagnosis?",
+  a:"<b>No \u2014 it means she had it without knowing.</b> A first VZV infection is <b>always chickenpox</b>, never shingles. Zoster is reactivation from the dorsal root ganglion, so a previous varicella is required.",
+  more:"Up to a point this is reassuring rather than diagnostic: many childhood infections are mild or subclinical. It is also why the childhood varicella vaccine prevents shingles decades later. Treat within <b>72 hours</b> to speed healing and reduce neuritis.",
+  src:"L68 VZV and EBV, slides 7-14"},
+{
+  q:"Shingrix is described on a card as an \u201cinactivated recombinant zoster vaccine.\u201d What is wrong with that?",
+  a:"<b>It is a SUBUNIT vaccine</b> \u2014 recombinant <b>glycoprotein E</b> with an <b>AS01B adjuvant</b>. It is neither live nor inactivated, because there is no virus in it at all.",
+  more:"The pair is designed to be confused: the childhood <b>varicella</b> vaccine <i>is</i> <b>live attenuated</b>; <b>Shingrix</b> is a subunit. Mnemonic: <b>Shingrix = Subunit</b>. Shingrix gives a 97.2% reduction in zoster and a brisk systemic reaction worth warning about.",
+  src:"L68 VZV and EBV, slide 21"},
+{
+  q:"A 19-year-old has fever, sore throat and large posterior cervical nodes. The monospot is positive. What must you tell her before she leaves?",
+  a:"<b>No contact sports for one month.</b> The spleen is enlarged in about half of cases, and <b>splenic rupture</b> is the complication that kills.",
+  more:"Complications cluster in <b>weeks 2 to 3</b>: splenic rupture, autoimmune hemolytic anemia from cold agglutinins, and thrombocytopenia. Mnemonic: <b>SAT</b>. LFTs rise in 50 to 80% and settle on their own.",
+  src:"L68 VZV and EBV, slides 28-31"},
+{
+  q:"A patient has VCA IgG positive, VCA IgM negative, EA IgG positive and EBNA positive. Is this acute EBV?",
+  a:"<b>No.</b> <b>EBNA excludes acute infection</b> \u2014 it appears only at 6 to 12 weeks and then persists for life. Acute EBV is <b>EA positive with EBNA NEGATIVE</b>.",
+  more:"VCA IgG alone is almost meaningless because nearly every adult has it for life. The two markers that date the illness are VCA IgM (gone by 3 months) and EBNA (arrives late, stays forever). Mnemonic: <b>EBNA \u2014 Excluded By Now, Ages ago.</b>",
+  src:"L68 VZV and EBV, slide 37"},
+{
+  q:"A 3-year-old has fever, pharyngitis and lymphadenopathy. The monospot is negative. Have you excluded EBV?",
+  a:"<b>No.</b> <b>Children under 4 can be heterophile negative</b> \u2014 they do not mount the antibody response the monospot measures. Go to specific serology: VCA IgM and EBNA.",
+  more:"The monospot detects heterophile IgM that agglutinates <b>sheep, horse and bovine</b> red cells, and is <b>not</b> directed against EBV proteins at all. A share of mononucleosis is also <b>CMV</b>, which the monospot will not detect at any age.",
+  src:"L68 VZV and EBV, slides 34-37"},
+{
+  q:"A man with recurrent genital herpes asks whether daily valacyclovir protects his partner, or only himself.",
+  a:"<b>Both.</b> Suppressive therapy reduces symptoms in him <i>and</i> <b>reduces transmission to an uninfected partner</b>.",
+  more:"The reason is shedding: <b>two-thirds of reactivations are asymptomatic</b> and still shed virus. Avoiding sex during outbreaks therefore does not cover most of the risk. Valacyclovir 500 mg daily, the valyl ester prodrug with 5\u00d7 the bioavailability of acyclovir.",
+  src:"L67 Herpes Simplex Viruses, slides 31 and 39"},
+{
+  q:"Genital ulcer, and your differential is herpes versus syphilis. Which single feature separates them fastest?",
+  a:"<b>Pain.</b> HSV-2 ulcers are <b>PAINFUL</b>; the syphilitic chancre is <b>PAINLESS</b>.",
+  more:"He stopped on this slide to make the contrast. It does not finish the differential \u2014 chancroid is painful too \u2014 but a painless genital ulcer should move syphilis to the front of your list immediately.",
+  src:"L67 Herpes Simplex Viruses, slide 26"},
+{
+  q:"Which rash shows macules, papules, vesicles and scabs in the same field at the same time?",
+  a:"<b>Varicella (chickenpox).</b> All stages at once is the finding \u2014 nothing else does it.",
+  more:"Incubates <b>10 to 21 days</b>; infectious from <b>1 to 2 days before</b> the rash <b>until every lesion has crusted</b>. Usually not treated \u2014 it shortens the illness by about a day. Mnemonic: <b>chickenpox is a crowd of all ages</b>; zoster is one age group in one stripe.",
+  src:"L68 VZV and EBV, slides 9-13"},
 ];
 
 /* ===================== PRACTICE (his rules: 12/07 12:50pm, 12/07 7:12pm, 12/08 7:59am) =====================
