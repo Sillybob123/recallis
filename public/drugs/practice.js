@@ -537,6 +537,82 @@ const QBANK = [
   a:"<b>Varicella (chickenpox).</b> All stages at once is the finding \u2014 nothing else does it.",
   more:"Incubates <b>10 to 21 days</b>; infectious from <b>1 to 2 days before</b> the rash <b>until every lesion has crusted</b>. Usually not treated \u2014 it shortens the illness by about a day. Mnemonic: <b>chickenpox is a crowd of all ages</b>; zoster is one age group in one stripe.",
   src:"L68 VZV and EBV, slides 9-13"},
+,
+{
+  q:"A transplant patient has CMV disease. Why can you not simply give acyclovir?",
+  a:"<b>CMV has no viral thymidine kinase</b>, so acyclovir is never phosphorylated and never becomes active. CMV is covered by <b>ganciclovir</b>, which a different viral enzyme \u2014 the <b>UL97 phosphotransferase</b> \u2014 switches on instead.",
+  more:"He said this flatly, twice, and a poll at the end of the hour turned on it. Note the architecture: HSV-1, HSV-2 and VZV have viral TK, so acyclovir works; CMV has UL97, so ganciclovir works; foscarnet and cidofovir need no viral enzyme at all, which is why they work when UL97 is mutated.",
+  src:"L69 CMV, HHV-6, HHV-8, slide 20"},
+{
+  q:"A card says CMV has \u201clow levels of thymidine kinase.\u201d What is wrong with that?",
+  a:"<b>None, not low.</b> CMV does not encode a thymidine kinase at all. The card gets the consequence right and the reason wrong, and the reason is what gets asked.",
+  more:"Resistance follows the same map: <b>UL97</b> mutations are the usual mechanism (about 27% after nine months of therapy), and <b>UL54</b>, the polymerase gene, is the second \u2014 and UL54 is also how foscarnet and cidofovir are defeated.",
+  src:"L69 CMV, HHV-6, HHV-8, slide 20"},
+{
+  q:"A critically ill ICU patient has CMV detected in blood and bronchial secretions. Do they have CMV pneumonitis?",
+  a:"<b>Not on that evidence.</b> CMV shedding is common in the critically ill, so viremia alone is not disease. You must <b>pair the PCR with a clinical syndrome</b>, and to call it end-organ disease you <b>biopsy that organ</b>.",
+  more:"His worked example was CMV colitis: profuse bloody diarrhea, and you confirm it by biopsying the colon and finding the inclusion bodies. Viremia plus diarrhea is not CMV colitis. The same pairing rule applies to HHV-8 PCR.",
+  src:"L69 CMV, HHV-6, HHV-8, slide 19"},
+{
+  q:"An 11-month-old had three days of high fever that stopped abruptly. The child now looks well, is eating and playing \u2014 and has a macular rash. What is it?",
+  a:"<b>Roseola infantum</b> (HHV-6) \u2014 sixth disease, exanthema subitum.",
+  more:"The <b>order</b> is the diagnosis: fever first, abrupt resolution, and only then the rash, on a child who now looks well. He said the rash is often what brings the parents in, because the fever alone did not. Peaks at 7\u201313 months; diagnosis is clinical; treatment is supportive.",
+  src:"L69 CMV, HHV-6, HHV-8, slide 28"},
+{
+  q:"Is HHV-8 infection enough to cause Kaposi sarcoma?",
+  a:"<b>No \u2014 it is necessary but not sufficient.</b> Without HHV-8 you cannot get Kaposi sarcoma at all, but most people carrying HHV-8 live a normal life and never develop it. What tips it is <b>immunosuppression</b>.",
+  more:"That is why KS is an AIDS-defining and transplant-associated cancer rather than a sporadic one. Treatment follows the same logic: <b>ART first</b> in HIV, reduce immunosuppression in transplant, and chemotherapy only after. Roughly 30% improve on ART alone.",
+  src:"L69 CMV, HHV-6, HHV-8, slides 33 and 45"},
+{
+  q:"Which variety of Kaposi sarcoma is indolent and stays cutaneous?",
+  a:"<b>Classic KS</b> \u2014 elderly men of <b>Mediterranean, Eastern European or Ashkenazi Jewish</b> descent.",
+  more:"He was explicit that it does not usually kill and does <b>not</b> go visceral. The other three are aggressive: <b>endemic</b> (young sub-Saharan Africans), <b>transplant-related</b> (on calcineurin inhibitors), and <b>epidemic/AIDS</b>, which is over 300 times more common in AIDS patients than in renal transplant patients.",
+  src:"L69 CMV, HHV-6, HHV-8, slides 38\u201339"},
+{
+  q:"A patient with measles has left the clinic room. How long is that room still infectious, and what precautions does it need?",
+  a:"<b>Two hours</b>, and it needs <b>airborne</b> precautions \u2014 a negative-pressure room and an N95 \u2014 not droplet precautions.",
+  more:"Measles has a <b>90% secondary attack rate</b> in susceptible contacts and is transmissible <b>4 days before through 4 days after</b> the rash. He said he believes it is the most contagious infection we have, and that it is the <b>only</b> airborne virus of the four in his lecture. This was a poll question.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slide 6"},
+{
+  q:"A child has a morbilliform rash spreading from the hairline downward. What in the mouth tells you measles rather than rubella?",
+  a:"<b>Koplik spots</b> \u2014 red spots with a <b>white or gray center</b> on the <b>buccal mucosa</b>, pathognomonic for measles. Rubella instead gives <b>Forchheimer spots</b>: reddish, non-blanching, on the <b>SOFT PALATE</b>.",
+  more:"Both appear before or with the rash, which is what makes looking in the mouth worth doing first. The other separator is pace: measles has a 2\u20134 day prodrome and a rash that <b>fades in the order it appeared</b> over 5\u20136 days; rubella has a one-day prodrome and a rash gone by day three.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slides 9 and 26"},
+{
+  q:"What is the leading cause of death from measles \u2014 and why is the memorable answer the wrong one?",
+  a:"<b>Secondary bacterial pneumonia.</b> SSPE is the feared complication, but it runs at about one in a thousand.",
+  more:"The mechanism is <b>immune amnesia</b>: measles erases immune memory the child had already built, so the danger comes <i>after</i> the measles. He stressed the word <b>leading</b> when re-reading the poll stem, and knocked down SSPE by name and by frequency.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slides 11\u201312"},
+{
+  q:"Why is the second MMR dose given at 4\u20136 years, and why not before 12 months for the first?",
+  a:"The second dose is <b>not a booster</b> \u2014 it covers the people who did not respond to the first, taking population protection from 93% to <b>97%</b>. The first waits until 12 months because the infant immune system is too immature earlier and <b>maternal IgG interferes</b> with the response.",
+  more:"A child aged <b>6\u201312 months</b> traveling somewhere measles is circulating can get <b>dose zero</b> \u2014 it does not count toward the schedule, and they still get both real doses later. The vaccine is <b>live attenuated</b>, so not for the immunocompromised or in pregnancy.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slide 14"},
+{
+  q:"A correctly vaccinated 20-year-old on a college campus develops parotitis. Is this vaccine failure?",
+  a:"<b>No \u2014 mumps vaccine immunity wanes over a couple of decades.</b> That is why outbreaks happen on college campuses in people vaccinated properly as children, and their disease is expected to be less severe.",
+  more:"Efficacy is <b>~78% after one dose, ~88% after two</b>. In an outbreak, higher-risk people get a <b>third dose</b>, and he said there is no reason to go beyond three. Note the contrast: immunity from <b>natural</b> mumps infection is thought lifelong, because the virus replicates systemically and the immune system sees all of it.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slide 23"},
+{
+  q:"A card says rubella is a togavirus transmitted by mosquitoes, fleas or ticks. What is wrong?",
+  a:"<b>Rubella is spread by respiratory droplets, never by an arthropod.</b> It is the one former togavirus that is not arthropod-borne \u2014 part of why it has since been moved into its own family, <b>Matonaviridae</b>.",
+  more:"Most togaviruses (the alphaviruses, such as the equine encephalitis viruses and chikungunya) really are vector-borne, which is what makes the error tempting. Rubella is contagious from <b>7 days before to 7 days after</b> the rash.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slide 28"},
+{
+  q:"Rubella is usually mild and free of long-term complications. So why does it have a vaccine?",
+  a:"<b>Congenital rubella syndrome.</b> Infection in pregnancy reaches the fetus, and a <b>majority</b> of first-trimester infections do \u2014 the earlier, the more dramatic.",
+  more:"Cataracts, <b>patent ductus arteriosus</b>, pulmonary artery stenosis, deafness, microcephaly, and the <b>blueberry muffin</b> rash of dermal erythropoiesis (which is not specific to rubella). Also hepatosplenomegaly, growth restriction, fetal demise and miscarriage. A single vaccine dose gives antibody in over 95% \u2014 and because it is live, give it <b>before</b> pregnancy.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slide 33"},
+{
+  q:"A child with sickle cell disease presents in crisis with an abrupt, severe anemia. Which virus should be tested for, and why that one?",
+  a:"<b>Parvovirus B19.</b> It infects <b>erythroid precursors</b> in the bone marrow, and a marrow already running flat out to replace sickled cells cannot tolerate a pause in red cell production.",
+  more:"He granted the trap in the poll: <b>all</b> of these viruses are a problem for someone with sickle cell disease, since they are immunocompromised to a degree. Parvovirus is <i>particular</i>. Treatment of the aplastic crisis is <b>transfusion</b>; chronic infection in the immunocompromised gets <b>IVIG</b>.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slides 45 and 47"},
+{
+  q:"A child has the slapped-cheek rash of parvovirus B19. Should they be kept home from school?",
+  a:"<b>No \u2014 once the rash appears they are no longer infectious.</b> The illness is biphasic: the viremic phase was the fever, and the rash is the immune response, by which point the virus has gone.",
+  more:"This also decides the test: <b>PCR of blood</b> (or amniotic fluid) while viremic, <b>IgM and IgG</b> once the rash is there. Testing the wrong phase is how you miss it. Parvovirus is the only one of the four MMR-P viruses with <b>no vaccine and no antiviral</b> \u2014 which was a poll question.",
+  src:"L70 Measles, Mumps, Rubella, Parvovirus, slides 42, 46 and 48"},
 ];
 
 /* ===================== PRACTICE (his rules: 12/07 12:50pm, 12/07 7:12pm, 12/08 7:59am) =====================
